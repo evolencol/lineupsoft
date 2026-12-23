@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-display-montserrat",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -27,7 +33,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" data-theme="dark" data-wall="ash" suppressHydrationWarning>
-      <body className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
+      <body
+        className={`${inter.variable} ${montserrat.variable} ${jetbrainsMono.variable}`}
+      >
         {children}
       </body>
     </html>
