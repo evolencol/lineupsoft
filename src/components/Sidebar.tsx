@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
+import { ROLE_MATRIX } from "@/types/lineup";
 import { computeEventProgress, getTaskSla } from "@/lib/formatters";
 
 export function Sidebar({
@@ -64,21 +65,19 @@ export function Sidebar({
   };
 
   return (
-    <aside className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}>
+    <aside className={`sidebar glass glass--chrome ${mobileOpen ? "mobile-open" : ""}`}>
       <div className="sidebar-brand">
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <div className="brand-logo">LU</div>
-          <div className="brand-titles">
-            <span className="brand-name">Line Up Entretenimiento</span>
-            <span className="brand-sub">Nivel 1 · Workspace Central</span>
-          </div>
+        <div className="brand-logo">LU</div>
+        <div className="brand-titles">
+          <span className="brand-name">Line Up OS</span>
+          <span className="brand-sub">Entretenimiento S.A.S.</span>
         </div>
       </div>
 
-      {/* Vistas Globales */}
+      {/* Navegación principal con lente líquido deslizante */}
       <div className="sidebar-section">
         <div className="sidebar-section-label">
-          <span>Operación Central</span>
+          <span>Operación</span>
         </div>
 
         {currentUser?.role !== "proveedor" ? (
@@ -90,8 +89,8 @@ export function Sidebar({
               onClick={() => goSection("dashboard")}
             >
               <span className="nav-item-left">
-                <LayoutDashboard size={16} />
-                <span className="nav-item-text">Dashboard Gerencial</span>
+                <LayoutDashboard size={15} />
+                <span className="nav-item-text">Inicio</span>
               </span>
             </button>
 
@@ -102,7 +101,7 @@ export function Sidebar({
               onClick={() => goSection("my-work")}
             >
               <span className="nav-item-left">
-                <CheckSquare size={16} />
+                <CheckSquare size={15} />
                 <span className="nav-item-text">Mi Trabajo</span>
               </span>
               {myActionCount > 0 ? (
@@ -110,7 +109,7 @@ export function Sidebar({
                   className="nav-badge"
                   style={
                     myOverdueCount > 0
-                      ? { background: "hsl(352, 78%, 50%)" }
+                      ? { background: "var(--danger)", color: "#fff" }
                       : undefined
                   }
                 >
@@ -126,8 +125,8 @@ export function Sidebar({
               onClick={() => goSection("global-calendar")}
             >
               <span className="nav-item-left">
-                <CalendarDays size={16} />
-                <span className="nav-item-text">Calendario Maestro</span>
+                <CalendarDays size={15} />
+                <span className="nav-item-text">Calendario</span>
               </span>
             </button>
           </>
@@ -141,8 +140,8 @@ export function Sidebar({
             onClick={() => goSection("finance-hub")}
           >
             <span className="nav-item-left">
-              <Wallet size={16} />
-              <span className="nav-item-text">Finanzas & Pagos COP</span>
+              <Wallet size={15} />
+              <span className="nav-item-text">Finanzas COP</span>
             </span>
           </button>
         ) : null}
@@ -154,8 +153,8 @@ export function Sidebar({
           onClick={() => goSection("vendors-hub")}
         >
           <span className="nav-item-left">
-            <Truck size={16} />
-            <span className="nav-item-text">Proveedores & Soportes</span>
+            <Truck size={15} />
+            <span className="nav-item-text">Proveedores & Pagos</span>
           </span>
         </button>
 
@@ -168,7 +167,7 @@ export function Sidebar({
               onClick={() => goSection("templates-intake")}
             >
               <span className="nav-item-left">
-                <FileSpreadsheet size={16} />
+                <FileSpreadsheet size={15} />
                 <span className="nav-item-text">Plantillas & Intake</span>
               </span>
             </button>
@@ -180,7 +179,7 @@ export function Sidebar({
               onClick={() => goSection("automations")}
             >
               <span className="nav-item-left">
-                <Zap size={16} />
+                <Zap size={15} />
                 <span className="nav-item-text">Automatizaciones</span>
               </span>
               <span className="nav-badge">{enabledAutomations}/10</span>
@@ -193,20 +192,17 @@ export function Sidebar({
       {currentUser?.role !== "proveedor" ? (
         <div className="sidebar-section">
           <div className="sidebar-section-label">
-            <span>Nivel 2 · Espacios / Áreas</span>
+            <span>Espacios / Áreas</span>
           </div>
 
           <button
             type="button"
             className={`nav-item ${selectedSpaceSlug === "all" ? "active" : ""}`}
-            style={{ padding: "6px 10px", fontSize: 12.5 }}
+            style={{ padding: "6px 11px", fontSize: 12.5 }}
             onClick={() => setSelectedSpaceSlug("all")}
           >
             <span className="nav-item-left">
-              <span
-                className="space-dot"
-                style={{ background: "hsl(174, 72%, 45%)" }}
-              />
+              <span className="space-dot" style={{ background: "var(--teal)" }} />
               <span className="nav-item-text">Todas las áreas</span>
             </span>
           </button>
@@ -216,40 +212,41 @@ export function Sidebar({
               key={sp.id}
               type="button"
               className={`nav-item ${selectedSpaceSlug === sp.slug ? "active" : ""}`}
-              style={{ padding: "6px 10px", fontSize: 12.5 }}
+              style={{ padding: "6px 11px", fontSize: 12.5 }}
               onClick={() => setSelectedSpaceSlug(sp.slug)}
             >
               <span className="nav-item-left">
                 <span className="space-dot" style={{ background: sp.color }} />
-                <span className="nav-item-text">{sp.name}</span>
+                <span className="nav-item-text">{sp.shortName}</span>
               </span>
             </button>
           ))}
         </div>
       ) : null}
 
-      {/* Nivel 4: Proyectos / Eventos */}
+      {/* Nivel 4: Eventos Fijados */}
       <div className="sidebar-section" style={{ flex: 1 }}>
         <div className="sidebar-section-label">
-          <span>Nivel 4 · Eventos ({visibleEvents.length})</span>
+          <span>Eventos ({visibleEvents.length})</span>
           {permissions.canCreateEdit ? (
             <button
               type="button"
               id="sidebar-new-event-btn"
               onClick={() => setIsNewEventModalOpen(true)}
               style={{
-                color: "#fff",
-                background: "rgba(255,255,255,0.14)",
-                borderRadius: 5,
-                padding: "2px 6px",
+                color: "var(--text)",
+                background: "var(--fill)",
+                borderRadius: 999,
+                padding: "2px 8px",
                 fontSize: 11,
+                fontWeight: 650,
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 3,
               }}
               title="Crear nuevo evento"
             >
-              <Plus size={12} /> Nuevo
+              <Plus size={11} /> Nuevo
             </button>
           ) : null}
         </div>
@@ -277,17 +274,20 @@ export function Sidebar({
               }}
             >
               <span className="nav-item-left">
-                <FolderKanban size={15} style={{ flexShrink: 0 }} />
+                <FolderKanban
+                  size={14}
+                  style={{ flexShrink: 0, color: "var(--accent-ink)" }}
+                />
                 <span style={{ minWidth: 0 }}>
                   <span
                     className="mono"
                     style={{
                       display: "block",
                       fontSize: 10,
-                      opacity: 0.78,
+                      color: "var(--text-3)",
                     }}
                   >
-                    {ev.code} · {ev.status}
+                    {ev.code}
                   </span>
                   <span
                     className="nav-item-text"
@@ -305,33 +305,89 @@ export function Sidebar({
         })}
       </div>
 
-      {/* Pie de Sidebar: Restaurar demo */}
+      {/* Pie del Sidebar estilo Pane (.side__me) */}
       <div
         style={{
-          padding: "10px 12px 14px",
-          borderTop: "1px solid rgba(255,255,255,0.08)",
+          paddingTop: 10,
+          borderTop: "1px solid var(--sep)",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          fontSize: 11.5,
-          color: "var(--text-sidebar-muted)",
+          flexDirection: "column",
+          gap: 8,
         }}
       >
-        <span>GMT-5 · COP</span>
-        <button
-          type="button"
-          onClick={resetDemoWorkspace}
+        {currentUser ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 9,
+              padding: "6px 8px",
+              borderRadius: 16,
+              background: "var(--fill-hover)",
+            }}
+          >
+            <span
+              className="avatar"
+              style={{
+                background: currentUser.avatarColor,
+                width: 32,
+                height: 32,
+              }}
+            >
+              {currentUser.initials}
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {currentUser.fullName}
+              </div>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: "var(--text-3)",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {ROLE_MATRIX[currentUser.role].label}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div
           style={{
-            color: "var(--text-sidebar-muted)",
-            display: "inline-flex",
+            display: "flex",
             alignItems: "center",
-            gap: 5,
-            fontSize: 11.5,
+            justifyContent: "space-between",
+            padding: "0 6px",
+            fontSize: 11,
+            color: "var(--text-3)",
           }}
-          title="Restaurar datos iniciales de demostración"
         >
-          <RotateCcw size={12} /> Restaurar demo
-        </button>
+          <span>COP · GMT-5</span>
+          <button
+            type="button"
+            onClick={resetDemoWorkspace}
+            style={{
+              color: "var(--text-3)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              fontSize: 11,
+            }}
+          >
+            <RotateCcw size={11} /> Restaurar
+          </button>
+        </div>
       </div>
     </aside>
   );

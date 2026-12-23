@@ -4,14 +4,17 @@ import React, { useState } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
+  Bot,
   CalendarClock,
+  Check,
   CheckCircle2,
   Download,
-  FileCheck2,
-  Lock,
+  FileInput,
+  FolderKanban,
   MailCheck,
+  Play,
   Printer,
-  TrendingUp,
+  Square,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import {
@@ -26,6 +29,7 @@ import {
 
 export function DashboardView() {
   const {
+    currentUser,
     visibleEvents,
     visibleTasks,
     expenses,
@@ -35,15 +39,27 @@ export function DashboardView() {
     users,
     activityLogs,
     permissions,
+    activeTimer,
+    timerElapsedSeconds,
+    startTimer,
+    stopTimerAndLog,
     setSelectedEventId,
     setActiveSection,
     setActiveEventTab,
     setSelectedTaskId,
+    setIsIntakeModalOpen,
+    setIsCopilotOpen,
     updateEventStatus,
+    updateTask,
     decideOverBudgetExpense,
     pushToast,
   } = useLineUp();
 
+  const [focusPresetMin, setFocusPresetMin] = useState<15 | 25 | 50>(25);
+  const [focusTaskId, setFocusTaskId] = useState<string>(
+    visibleTasks.find((t) => t.status !== "Completada")?.id || ""
+  );
+  const [rightTab, setRightTab] = useState<"team" | "activity">("team");
   const [scheduleSaved, setScheduleSaved] = useState(false);
 
   const eventIds = new Set(visibleEvents.map((e) => e.id));
@@ -66,6 +82,12 @@ export function DashboardView() {
     .filter((p) => p.status === "Pagado")
     .reduce((acc, p) => acc + p.netAmountCop, 0);
 
+  const completedCount = visibleTasks.filter(
+    (t) => t.status === "Completada"
+  ).length;
+  const tasksTotal = Math.max(1, visibleTasks.length);
+  const tasksRatio = Math.min(1, completedCount / tasksTotal);
+
   const avgProgress =
     visibleEvents.length > 0
       ? Math.round(
@@ -86,10 +108,12 @@ export function DashboardView() {
   const compliantVendors = scopedVendors.filter(
     (v) => getVendorCompliance(v).isAllUploaded
   ).length;
-  const vendorDocPct =
-    scopedVendors.length > 0
-      ? Math.round((compliantVendors / scopedVendors.length) * 100)
-      : 100;
+  const vendorRatio =
+    scopedVendors.length > 0 ? compliantVendors / scopedVendors.length : 1;
+  const vendorDocPct = Math.round(vendorRatio * 100);
+
+  const budgetRatio =
+    totalBudget > 0 ? Math.min(1, totalSpent / totalBudget) : avgProgress / 100;
 
   const eventsInEvaluation = visibleEvents.filter(
     (e) => e.status === "En evaluación"
@@ -98,6 +122,33 @@ export function DashboardView() {
     (x) =>
       eventIds.has(x.eventId) && x.approvalStatus === "Pendiente Gerencia"
   );
+
+  const firstName = currentUser?.fullName.split(" ")[0] || "Equipo";
+  const myFocusList = visibleTasks
+    .filter((t) => t.status !== "Cancelada")
+    .slice(0, 6);
+
+  // Anillos SVG estilo Apple Activity (Pane Today card)
+  const rOuter = 54;
+  const rMid = 40;
+  const rInner = 26;
+  const cOuter = 2 * Math.PI * rOuter;
+  const cMid = 2 * Math.PI * rMid;
+  const cInner = 2 * Math.PI * rInner;
+
+  // Dial circular Focus
+  const focusTargetSec = focusPresetMin * 60;
+  const remainingSec = activeTimer
+    ? Math.max(0, focusTargetSec - timerElapsedSeconds)
+    : focusTargetSec;
+  const dialCirc = 2 * Math.PI * 38;
+  const dialOffset = activeTimer
+    ? dialCirc * (remainingSec / focusTargetSec)
+    : dialCirc * 0.25;
+  const fmtDial = `${String(Math.floor(remainingSec / 60)).padStart(
+    2,
+    "0"
+  )}:${String(remainingSec % 60).padStart(2, "0")}`;
 
   const handleExportPortfolioCsv = () => {
     if (!permissions.canExport) {
@@ -153,50 +204,41 @@ export function DashboardView() {
 
   return (
     <div>
-      {/* Encabezado Ejecutivo */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 14,
-          marginBottom: 20,
-        }}
-      >
+      {/* Encabezado estilo Pane */}
+      <div className="pane-head">
         <div>
-          <h1
-            style={{
-              fontSize: 22,
-              fontWeight: 800,
-              letterSpacing: "-0.025em",
-              marginBottom: 3,
-            }}
-          >
-            Centro de Control Gerencial · Line Up Entretenimiento
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-            Visibilidad centralizada del avance operativo, cumplimiento documental para pagos y
-            control presupuestal en COP.
+          <h1 className="pane-head__title">Buenos días, {firstName}</h1>
+          <p className="pane-head__sub">
+            Miércoles, 23 de diciembre · {visibleEvents.length} eventos activos,{" "}
+            {visibleTasks.length - completedCount} tareas abiertas y{" "}
+            {overdueTasks.length} alertas SLA.
           </p>
         </div>
 
         <div className="no-print" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-glass"
+            onClick={() => setIsIntakeModalOpen(true)}
+          >
+            <FileInput size={14} /> + Solicitud Intake
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-glass btn-sm"
+            style={{ height: 38 }}
             onClick={() => {
               setScheduleSaved(true);
               pushToast({
                 type: "success",
-                title: "Reporte ejecutivo programado",
-                detail:
-                  "Se enviará automáticamente cada lunes 07:30 AM (GMT-5) a administrativo@lineupentertainment.co.",
+                title: "Resumen ejecutivo semanal programado",
+                detail: "Envío automático cada lunes 07:30 AM (GMT-5).",
               });
             }}
           >
             <MailCheck size={14} />
-            {scheduleSaved ? "Resumen Semanal Activo" : "Programar Reporte Semanal"}
+            {scheduleSaved ? "Reporte Semanal ON" : "Programar Reporte"}
           </button>
 
           {permissions.canExport ? (
@@ -204,42 +246,45 @@ export function DashboardView() {
               <button
                 type="button"
                 id="btn-export-dashboard-csv"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-glass"
                 onClick={handleExportPortfolioCsv}
               >
-                <Download size={14} /> Exportar Excel / CSV
+                <Download size={14} /> Excel / CSV
               </button>
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-glass"
                 onClick={() => window.print()}
               >
-                <Printer size={14} /> PDF Corporativo
+                <Printer size={14} /> PDF
               </button>
             </>
           ) : null}
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setIsCopilotOpen(true)}
+          >
+            <Bot size={15} /> Copiloto IA
+          </button>
         </div>
       </div>
 
-      {/* KPIs Estratégicos (Alineados con Sección 1.3 del PDF) */}
+      {/* Tira de KPIs de Vidrio (.kpi-grid) */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-title">
-            <span>Eventos Gestionados (KPI #1)</span>
-            <span className="pill pill-brand">100% centralizado</span>
+            <span>Eventos Centralizados (KPI #1)</span>
+            <span className="pill pill-blue">{avgProgress}% promedio</span>
           </div>
-          <div className="kpi-value">{visibleEvents.length} eventos</div>
-          <div className="progress-track" style={{ margin: "4px 0" }}>
-            <div className="progress-fill" style={{ width: `${avgProgress}%` }} />
-          </div>
-          <div className="kpi-meta">
-            Avance operativo promedio: <strong>{avgProgress}%</strong> automático
-          </div>
+          <div className="kpi-value">{visibleEvents.length} activos</div>
+          <div className="kpi-meta">100% de nuevos eventos en plataforma</div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-title">
-            <span>Semáforo SLA & Entregas (KPI #2)</span>
+            <span>Entregas & Semáforo SLA (KPI #2)</span>
             <span
               className={`pill ${
                 overdueTasks.length > 0 ? "pill-coral" : "pill-emerald"
@@ -248,427 +293,557 @@ export function DashboardView() {
               {overdueTasks.length} atrasadas
             </span>
           </div>
-          <div className="kpi-value">{visibleTasks.length} tareas</div>
+          <div className="kpi-value">
+            {completedCount}/{visibleTasks.length}
+          </div>
           <div className="kpi-meta">
-            <strong>{dueSoonTasks.length}</strong> vencen en &le; 3 días ·{" "}
-            <strong>
-              {visibleTasks.filter((t) => t.status === "Completada").length}
-            </strong>{" "}
-            completadas
+            {dueSoonTasks.length} vencen en &le; 3 días
           </div>
         </div>
 
         <div className="kpi-card">
           <div className="kpi-title">
-            <span>Documentación Pagos (KPI #3)</span>
+            <span>Expedientes Pago 5/5 (KPI #3)</span>
             <span
               className={`pill ${
                 vendorDocPct >= 90 ? "pill-emerald" : "pill-amber"
               }`}
             >
-              Meta: 90%
+              Meta 90%
             </span>
           </div>
-          <div className="kpi-value">{vendorDocPct}% al día</div>
-          <div className="progress-track" style={{ margin: "4px 0" }}>
-            <div
-              className="progress-fill"
-              style={{
-                width: `${vendorDocPct}%`,
-                background:
-                  vendorDocPct >= 90
-                    ? "var(--accent-emerald)"
-                    : "var(--accent-amber)",
-              }}
-            />
-          </div>
+          <div className="kpi-value">{vendorDocPct}%</div>
           <div className="kpi-meta">
-            {compliantVendors} de {scopedVendors.length} proveedores/artistas con 5 soportes
+            {compliantVendors} de {scopedVendors.length} proveedores completos
           </div>
         </div>
 
         {permissions.canViewCosts ? (
           <div className="kpi-card">
             <div className="kpi-title">
-              <span>Ejecución Presupuestal (KPI #4)</span>
+              <span>Gasto Real COP (KPI #4)</span>
               <span className="pill pill-emerald">
-                <TrendingUp size={12} />{" "}
                 {totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0}%
               </span>
             </div>
             <div className="kpi-value mono">{formatCompactCop(totalSpent)}</div>
             <div className="kpi-meta">
-              Presupuesto: <span className="mono">{formatCompactCop(totalBudget)}</span> ·
-              Pagado neto: <span className="mono">{formatCompactCop(totalPaid)}</span>
+              Tope: {formatCompactCop(totalBudget)} · Pagado: {formatCompactCop(totalPaid)}
             </div>
           </div>
         ) : (
           <div className="kpi-card">
             <div className="kpi-title">
-              <span>Información Financiera</span>
-              <span className="pill pill-slate">
-                <Lock size={11} /> Confidencial
-              </span>
+              <span>Finanzas</span>
+              <span className="pill pill-slate">Confidencial</span>
             </div>
-            <div className="kpi-value" style={{ fontSize: 16 }}>
-              Restringido por Rol
+            <div className="kpi-value" style={{ fontSize: 18 }}>
+              Restringido
             </div>
-            <div className="kpi-meta">
-              Conforme a la Matriz 2.2 y Regla 2.3, presupuestos y pagos son exclusivos de
-              Gerencia, Contabilidad y Líder PM.
-            </div>
+            <div className="kpi-meta">Regla 2.3 · Oculto según rol</div>
           </div>
         )}
       </div>
 
-      {/* Alertas Críticas & Decisiones de Gerencia en 1 Clic */}
-      {(eventsInEvaluation.length > 0 ||
-        (permissions.canViewCosts && pendingOverBudgets.length > 0) ||
-        overdueTasks.length > 0) ? (
-        <div
-          className="card card-padded"
-          style={{
-            marginBottom: 18,
-            borderLeft: "4px solid var(--accent-amber)",
-          }}
-        >
+      {/* GRID PRINCIPAL BENTO LIQUID GLASS (12 COLUMNAS ESTILO PANE) */}
+      <div className="pane-home-grid">
+        {/* 1. HOY — ANILLOS CONCÉNTRICOS APPLE ACTIVITY (4 COLS) */}
+        <section className="card glass card-padded span-4">
+          <div style={{ marginBottom: 12 }}>
+            <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+              Hoy · Operación
+            </h2>
+            <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+              Cierra tus anillos operativos del día
+            </p>
+          </div>
+
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: 10,
+              gap: 16,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700 }}>
-              <AlertTriangle size={17} style={{ color: "var(--accent-amber)" }} />
-              <span>Alertas de SLA, Bloqueos y Aprobaciones Requeridas</span>
+            <svg width="132" height="132" viewBox="0 0 132 132" style={{ flexShrink: 0 }}>
+              <g transform="rotate(-90 66 66)">
+                {/* Anillo exterior: Tareas */}
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rOuter}
+                  fill="none"
+                  stroke="rgba(255, 45, 111, 0.18)"
+                  strokeWidth="11"
+                />
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rOuter}
+                  fill="none"
+                  stroke="var(--ring-tasks)"
+                  strokeWidth="11"
+                  strokeLinecap="round"
+                  strokeDasharray={cOuter}
+                  strokeDashoffset={cOuter * (1 - Math.max(0.12, tasksRatio))}
+                  style={{ transition: "stroke-dashoffset 0.8s var(--spring)" }}
+                />
+
+                {/* Anillo medio: Documentos 5/5 */}
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rMid}
+                  fill="none"
+                  stroke="rgba(74, 222, 107, 0.18)"
+                  strokeWidth="11"
+                />
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rMid}
+                  fill="none"
+                  stroke="var(--ring-focus)"
+                  strokeWidth="11"
+                  strokeLinecap="round"
+                  strokeDasharray={cMid}
+                  strokeDashoffset={cMid * (1 - Math.max(0.15, vendorRatio))}
+                  style={{ transition: "stroke-dashoffset 0.8s var(--spring)" }}
+                />
+
+                {/* Anillo interior: Avance / Ejecución */}
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rInner}
+                  fill="none"
+                  stroke="rgba(34, 195, 240, 0.18)"
+                  strokeWidth="11"
+                />
+                <circle
+                  cx="66"
+                  cy="66"
+                  r={rInner}
+                  fill="none"
+                  stroke="var(--ring-meet)"
+                  strokeWidth="11"
+                  strokeLinecap="round"
+                  strokeDasharray={cInner}
+                  strokeDashoffset={cInner * (1 - Math.max(0.18, budgetRatio))}
+                  style={{ transition: "stroke-dashoffset 0.8s var(--spring)" }}
+                />
+              </g>
+            </svg>
+
+            <div style={{ display: "grid", gap: 11, flex: 1 }}>
+              <div style={{ borderLeft: "3px solid var(--ring-tasks)", paddingLeft: 10 }}>
+                <div style={{ fontSize: 11.5, color: "var(--text-3)" }}>Tareas</div>
+                <div className="mono" style={{ fontSize: 16, fontWeight: 750 }}>
+                  {completedCount} <span style={{ color: "var(--text-3)", fontSize: 12.5 }}>/ {visibleTasks.length}</span>
+                </div>
+              </div>
+              <div style={{ borderLeft: "3px solid var(--ring-focus)", paddingLeft: 10 }}>
+                <div style={{ fontSize: 11.5, color: "var(--text-3)" }}>Soportes 5/5</div>
+                <div className="mono" style={{ fontSize: 16, fontWeight: 750 }}>
+                  {compliantVendors} <span style={{ color: "var(--text-3)", fontSize: 12.5 }}>/ {scopedVendors.length}</span>
+                </div>
+              </div>
+              <div style={{ borderLeft: "3px solid var(--ring-meet)", paddingLeft: 10 }}>
+                <div style={{ fontSize: 11.5, color: "var(--text-3)" }}>
+                  {permissions.canViewCosts ? "Presupuesto" : "Avance"}
+                </div>
+                <div className="mono" style={{ fontSize: 16, fontWeight: 750 }}>
+                  {Math.round(budgetRatio * 100)}%
+                </div>
+              </div>
             </div>
-            <span className="pill pill-amber">Acción inmediata</span>
+          </div>
+        </section>
+
+        {/* 2. PRÓXIMAS DECISIONES / ALERTAS ("UP NEXT") (4 COLS) */}
+        <section className="card glass card-padded span-4">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Decisiones & SLA
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Aprobaciones de Gerencia y vencimientos
+              </p>
+            </div>
+            <span className="pill pill-amber">
+              {eventsInEvaluation.length + pendingOverBudgets.length + overdueTasks.length}
+            </span>
           </div>
 
-          <div style={{ display: "grid", gap: 8 }}>
-            {eventsInEvaluation.map((ev) => (
+          {eventsInEvaluation[0] ? (
+            <div className="hero-tinted-box" style={{ marginBottom: 10 }}>
               <div
-                key={ev.id}
                 style={{
                   display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 10,
-                  padding: "9px 12px",
-                  borderRadius: "var(--radius-sm)",
-                  background: "var(--bg-surface-subtle)",
+                  alignItems: "center",
+                  marginBottom: 4,
                 }}
               >
-                <div>
-                  <span className="pill pill-amber" style={{ marginRight: 8 }}>
-                    Regla 5.3.1 · En Evaluación
+                <span className="pill pill-amber" style={{ fontSize: 10.5 }}>
+                  Regla 5.3.1 · Por Aprobar
+                </span>
+                <span className="mono" style={{ fontSize: 11, color: "var(--text-2)" }}>
+                  {eventsInEvaluation[0].code}
+                </span>
+              </div>
+              <div style={{ fontWeight: 750, fontSize: 14, marginBottom: 6 }}>
+                {eventsInEvaluation[0].name}
+              </div>
+              {permissions.canApproveEvents ? (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => updateEventStatus(eventsInEvaluation[0].id, "Aprobado")}
+                >
+                  <CheckCircle2 size={13} /> Aprobar Evento
+                </button>
+              ) : (
+                <span style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+                  Esperando firma de Gerencia
+                </span>
+              )}
+            </div>
+          ) : null}
+
+          <div style={{ display: "grid", gap: 6 }}>
+            {permissions.canViewCosts &&
+              pendingOverBudgets.slice(0, 2).map((exp) => (
+                <div
+                  key={exp.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "8px 10px",
+                    borderRadius: 12,
+                    background: "var(--fill-hover)",
+                    fontSize: 12,
+                  }}
+                >
+                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <AlertTriangle size={12} style={{ color: "var(--orange)", marginRight: 5 }} />
+                    {exp.description} ({formatCompactCop(exp.amountCop)})
                   </span>
-                  <strong>
-                    {ev.code} — {ev.name}
-                  </strong>
-                  {permissions.canViewCosts ? (
-                    <span style={{ color: "var(--text-secondary)", marginLeft: 8, fontSize: 12.5 }}>
-                      (Contrato: {formatCop(ev.contractValueCop)} · Presupuesto:{" "}
-                      {formatCop(ev.approvedBudgetCop)})
-                    </span>
-                  ) : null}
-                </div>
-                <div style={{ display: "flex", gap: 6 }}>
                   {permissions.canApproveEvents ? (
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => updateEventStatus(ev.id, "Aprobado")}
+                      style={{ height: 26, padding: "0 9px", fontSize: 11 }}
+                      onClick={() => decideOverBudgetExpense(exp.id, "Aprobado")}
                     >
-                      <CheckCircle2 size={13} /> Aprobar Evento (Gerencia)
+                      Autorizar
                     </button>
-                  ) : (
-                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                      Esperando autorización de Gerencia
-                    </span>
-                  )}
+                  ) : null}
                 </div>
-              </div>
+              ))}
+
+            {overdueTasks.slice(0, 2).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedTaskId(t.id)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                  padding: "8px 10px",
+                  borderRadius: 12,
+                  background: "var(--fill-hover)",
+                  fontSize: 12,
+                  textAlign: "left",
+                }}
+              >
+                <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <CalendarClock size={12} style={{ color: "var(--danger)", marginRight: 5 }} />
+                  {t.title}
+                </span>
+                <span className="pill pill-coral" style={{ fontSize: 10.5 }}>
+                  {getTaskSla(t).label}
+                </span>
+              </button>
             ))}
+          </div>
+        </section>
 
-            {permissions.canViewCosts &&
-              pendingOverBudgets.map((exp) => {
-                const ev = visibleEvents.find((e) => e.id === exp.eventId);
-                return (
-                  <div
-                    key={exp.id}
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 10,
-                      padding: "9px 12px",
-                      borderRadius: "var(--radius-sm)",
-                      background: "var(--bg-surface-subtle)",
-                    }}
-                  >
-                    <div>
-                      <span className="pill pill-coral" style={{ marginRight: 8 }}>
-                        Regla 5.3.3 · Sobrecosto
-                      </span>
-                      <strong>{exp.description}</strong>
-                      <span style={{ marginLeft: 8, fontSize: 12.5, color: "var(--text-secondary)" }}>
-                        {ev?.code} · {exp.category} ·{" "}
-                        <strong className="mono">{formatCop(exp.amountCop)}</strong>
-                      </span>
-                    </div>
-                    {permissions.canApproveEvents ? (
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => decideOverBudgetExpense(exp.id, "Aprobado")}
-                        >
-                          Autorizar sobrecosto
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => decideOverBudgetExpense(exp.id, "Rechazado")}
-                        >
-                          Rechazar
-                        </button>
-                      </div>
-                    ) : (
-                      <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        Enviado a Gerencia
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
+        {/* 3. WIDGET FOCUS + DYNAMIC ISLAND (4 COLS) */}
+        <section className="card glass card-padded span-4">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Foco & Tiempo
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Dynamic Island registra tus horas
+              </p>
+            </div>
 
-            {overdueTasks.map((t) => {
+            <div className="seg">
+              {([15, 25, 50] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`seg-btn ${focusPresetMin === m ? "active" : ""}`}
+                  style={{ padding: "4px 9px", fontSize: 11.5 }}
+                  onClick={() => setFocusPresetMin(m)}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
+              <svg width="92" height="92" viewBox="0 0 92 92">
+                <g transform="rotate(-90 46 46)">
+                  <circle
+                    cx="46"
+                    cy="46"
+                    r="38"
+                    fill="none"
+                    stroke="var(--well)"
+                    strokeWidth="6"
+                  />
+                  <circle
+                    cx="46"
+                    cy="46"
+                    r="38"
+                    fill="none"
+                    stroke={activeTimer ? "var(--orange)" : "var(--accent-ink)"}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeDasharray={dialCirc}
+                    strokeDashoffset={dialOffset}
+                    style={{ transition: "stroke-dashoffset 0.9s linear" }}
+                  />
+                </g>
+              </svg>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <span className="mono" style={{ fontWeight: 800, fontSize: 16 }}>
+                  {fmtDial}
+                </span>
+                <span style={{ fontSize: 10, color: "var(--text-3)" }}>
+                  {activeTimer ? "Activo" : "Listo"}
+                </span>
+              </div>
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0, display: "grid", gap: 8 }}>
+              <select
+                className="select"
+                style={{ fontSize: 12, padding: "6px 10px" }}
+                value={focusTaskId}
+                onChange={(e) => setFocusTaskId(e.target.value)}
+              >
+                {visibleTasks
+                  .filter((t) => t.status !== "Completada")
+                  .map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title}
+                    </option>
+                  ))}
+              </select>
+
+              {activeTimer ? (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  style={{ width: "100%" }}
+                  onClick={() => stopTimerAndLog()}
+                >
+                  <Square size={13} /> Guardar Horas
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ width: "100%" }}
+                  onClick={() => {
+                    const target =
+                      focusTaskId ||
+                      visibleTasks.find((t) => t.status !== "Completada")?.id;
+                    if (target) startTimer(target);
+                  }}
+                >
+                  <Play size={13} /> Iniciar Foco
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. MIS TAREAS CON CHECKLIST SPRING (5 COLS) */}
+        <section className="card glass card-padded span-5">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Mis Tareas Clave
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Marca para completar o abre el detalle
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveSection("my-work")}
+              style={{ fontSize: 12.5, fontWeight: 650, color: "var(--accent-ink)" }}
+            >
+              Ver todas
+            </button>
+          </div>
+
+          <div style={{ display: "grid", gap: 6 }}>
+            {myFocusList.map((t) => {
               const ev = visibleEvents.find((e) => e.id === t.eventId);
-              const sla = getTaskSla(t);
+              const isDone = t.status === "Completada";
               return (
                 <div
                   key={t.id}
                   style={{
                     display: "flex",
-                    flexWrap: "wrap",
                     alignItems: "center",
-                    justifyContent: "space-between",
                     gap: 10,
-                    padding: "9px 12px",
-                    borderRadius: "var(--radius-sm)",
-                    background: "var(--bg-surface-subtle)",
+                    padding: "8px 10px",
+                    borderRadius: 14,
+                    background: "var(--fill-hover)",
                   }}
                 >
-                  <div>
-                    <span className="pill pill-coral" style={{ marginRight: 8 }}>
-                      <CalendarClock size={12} /> {sla.label}
-                    </span>
-                    <strong>{t.title}</strong>
-                    <span style={{ marginLeft: 8, fontSize: 12, color: "var(--text-secondary)" }}>
-                      ({ev?.code} · Estado: {t.status})
-                    </span>
-                  </div>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setSelectedTaskId(t.id)}
+                    className={`check-circle ${isDone ? "checked" : ""}`}
+                    disabled={!permissions.canCreateEdit}
+                    onClick={() =>
+                      updateTask(t.id, {
+                        status: isDone ? "En proceso" : "Completada",
+                      })
+                    }
+                    title={isDone ? "Reabrir tarea" : "Completar tarea"}
                   >
-                    Abrir tarea
+                    {isDone ? <Check size={13} strokeWidth={3} /> : null}
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTaskId(t.id)}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      textAlign: "left",
+                      textDecoration: isDone ? "line-through" : "none",
+                      opacity: isDone ? 0.55 : 1,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontWeight: 620,
+                        fontSize: 13,
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {t.title}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
+                      <span className="pill pill-blue" style={{ fontSize: 10.5, padding: "1px 7px" }}>
+                        {ev?.code}
+                      </span>
+                      <span style={{ fontSize: 11, color: "var(--text-3)" }}>
+                        {formatDateShort(t.dueDate)}
+                      </span>
+                    </div>
+                  </button>
+
+                  <span
+                    className={`pill ${
+                      t.priority === "Urgente"
+                        ? "pill-coral"
+                        : t.priority === "Alta"
+                        ? "pill-amber"
+                        : "pill-slate"
+                    }`}
+                    style={{ fontSize: 10.5 }}
+                  >
+                    {t.priority}
+                  </span>
                 </div>
               );
             })}
           </div>
-        </div>
-      ) : null}
+        </section>
 
-      {/* Tabla Portafolio de Eventos Activos */}
-      <div className="card" style={{ marginBottom: 18, overflow: "hidden" }}>
-        <div
-          style={{
-            padding: "14px 18px",
-            borderBottom: "1px solid var(--border-subtle)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div>
-            <h2 style={{ fontSize: 15.5, fontWeight: 800 }}>
-              Portafolio de Eventos · Estado Operativo y Financiero
-            </h2>
-            <p style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-              Haz clic en cualquier evento para abrir su espacio con Lista, Kanban, Tabla Excel,
-              Presupuesto y Soportes de Pago.
-            </p>
+        {/* 5. GRÁFICO DE BARRAS ESPECULAR 3D POR ÁREA (7 COLS) */}
+        <section className="card glass card-padded span-7">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 14,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Avance Operativo por Área Impactada
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Dirección, Producción, Contabilidad, Comercial y Mercadeo
+              </p>
+            </div>
+            <span className="pill pill-slate">Tiempo real</span>
           </div>
-          {permissions.canViewCosts ? (
-            <span className="pill pill-emerald mono">
-              Ingresos contratados: {formatCop(totalContract)}
-            </span>
-          ) : null}
-        </div>
 
-        <div className="table-wrap" style={{ border: "none", borderRadius: 0 }}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Evento / Cliente</th>
-                <th>Líder</th>
-                <th>Estado Ciclo de Vida</th>
-                <th>Fechas</th>
-                <th>Avance Automático</th>
-                {permissions.canViewCosts ? <th>Presupuesto vs. Gasto</th> : null}
-                <th>Soportes Pago</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleEvents.map((ev) => {
-                const evTasks = visibleTasks.filter((t) => t.eventId === ev.id);
-                const pct = computeEventProgress(evTasks);
-                const leader = users.find((u) => u.id === ev.leaderId);
-                const evSpent = scopedExpenses
-                  .filter((x) => x.eventId === ev.id)
-                  .reduce((a, b) => a + b.amountCop, 0);
-                const budgetPct =
-                  ev.approvedBudgetCop > 0
-                    ? Math.round((evSpent / ev.approvedBudgetCop) * 100)
-                    : 0;
-                const evVendors = scopedVendors.filter((v) => v.eventId === ev.id);
-                const evVendorsOk = evVendors.filter(
-                  (v) => getVendorCompliance(v).isAllUploaded
-                ).length;
-
-                return (
-                  <tr key={ev.id}>
-                    <td className="mono" style={{ fontWeight: 700, fontSize: 12 }}>
-                      {ev.code}
-                    </td>
-                    <td>
-                      <div style={{ fontWeight: 700 }}>{ev.name}</div>
-                      <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
-                        {ev.clientName} · {ev.cityVenue}
-                      </div>
-                    </td>
-                    <td>
-                      {leader ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                          <span
-                            className="avatar"
-                            style={{ background: leader.avatarColor }}
-                          >
-                            {leader.initials}
-                          </span>
-                          <span style={{ fontSize: 12.5 }}>{leader.fullName}</span>
-                        </div>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td>
-                      <span
-                        className={`pill ${
-                          ev.status === "En evaluación"
-                            ? "pill-amber"
-                            : ev.status === "Finalizado"
-                            ? "pill-emerald"
-                            : "pill-blue"
-                        }`}
-                      >
-                        {ev.status}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: 12, whiteSpace: "nowrap" }}>
-                      {formatDateShort(ev.startDate)} → {formatDateShort(ev.endDate)}
-                    </td>
-                    <td style={{ minWidth: 145 }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          fontSize: 11.5,
-                          fontWeight: 700,
-                          marginBottom: 4,
-                        }}
-                      >
-                        <span>{pct}%</span>
-                        <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>
-                          {evTasks.filter((t) => t.status === "Completada").length}/
-                          {evTasks.length} tareas
-                        </span>
-                      </div>
-                      <div className="progress-track">
-                        <div className="progress-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                    </td>
-                    {permissions.canViewCosts ? (
-                      <td className="mono" style={{ fontSize: 12 }}>
-                        <div style={{ fontWeight: 700 }}>{formatCop(evSpent)}</div>
-                        <div
-                          style={{
-                            fontSize: 11,
-                            color:
-                              budgetPct > 100
-                                ? "var(--accent-coral)"
-                                : "var(--text-muted)",
-                          }}
-                        >
-                          de {formatCop(ev.approvedBudgetCop)} ({budgetPct}%)
-                        </div>
-                      </td>
-                    ) : null}
-                    <td>
-                      <span
-                        className={`pill ${
-                          evVendors.length === 0 || evVendorsOk === evVendors.length
-                            ? "pill-emerald"
-                            : "pill-amber"
-                        }`}
-                      >
-                        <FileCheck2 size={12} /> {evVendorsOk}/{evVendors.length} al día
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-subtle btn-sm"
-                        onClick={() => {
-                          setSelectedEventId(ev.id);
-                          setActiveSection("event-workspace");
-                          setActiveEventTab("list");
-                        }}
-                      >
-                        Abrir <ArrowUpRight size={13} />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Dos columnas inferiores: Avance por Área + Historial de Actividad (Audit Log) */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
-          gap: 16,
-        }}
-      >
-        <div className="card card-padded">
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>
-            Productividad y Avance por Área Impactada
-          </h3>
-          <div style={{ display: "grid", gap: 12 }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${spaces.length}, minmax(0, 1fr))`,
+              gap: 14,
+              alignItems: "end",
+              height: 215,
+              paddingTop: 14,
+            }}
+          >
             {spaces.map((sp) => {
               const deptUsers = users
                 .filter((u) => u.department === sp.slug)
@@ -677,77 +852,287 @@ export function DashboardView() {
                 t.assigneeIds.some((id) => deptUsers.includes(id))
               );
               const pct = computeEventProgress(deptTasks);
+              const barHeightPct = Math.max(18, pct);
+
               return (
-                <div key={sp.id}>
+                <div
+                  key={sp.id}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    height: "100%",
+                    justifyContent: "flex-end",
+                    gap: 8,
+                  }}
+                >
+                  <span className="mono" style={{ fontSize: 12, fontWeight: 750 }}>
+                    {pct}%
+                  </span>
                   <div
                     style={{
+                      width: "100%",
+                      maxWidth: 52,
+                      height: "145px",
+                      borderRadius: 16,
+                      background: "var(--well)",
+                      padding: 4,
                       display: "flex",
-                      justifyContent: "space-between",
-                      fontSize: 12.5,
-                      marginBottom: 5,
+                      alignItems: "flex-end",
                     }}
                   >
-                    <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 600 }}>
-                      <span className="space-dot" style={{ background: sp.color }} />
-                      {sp.name}
-                    </span>
-                    <span className="mono" style={{ fontWeight: 700 }}>
-                      {pct}% ({deptTasks.length} tareas)
-                    </span>
-                  </div>
-                  <div className="progress-track">
                     <div
-                      className="progress-fill"
-                      style={{ width: `${pct}%`, background: sp.color }}
+                      style={{
+                        width: "100%",
+                        height: `${barHeightPct}%`,
+                        borderRadius: 12,
+                        background: `linear-gradient(180deg, rgba(255,255,255,0.42) 0%, transparent 40%), linear-gradient(180deg, ${sp.color}, color-mix(in srgb, ${sp.color} 68%, #000))`,
+                        boxShadow: `inset 0 1px 1px rgba(255,255,255,0.6), 0 8px 16px -6px ${sp.color}`,
+                        transition: "height 0.7s var(--spring)",
+                      }}
                     />
                   </div>
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 650,
+                      color: "var(--text-2)",
+                      textAlign: "center",
+                    }}
+                  >
+                    {sp.shortName}
+                  </span>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="card card-padded">
-          <h3 style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>
-            Historial de Actividad Reciente (Audit Log)
-          </h3>
-          <div style={{ display: "grid", gap: 10, maxHeight: 270, overflowY: "auto" }}>
-            {activityLogs.slice(0, 8).map((log) => (
-              <div
-                key={log.id}
-                style={{
-                  paddingBottom: 9,
-                  borderBottom: "1px solid var(--border-subtle)",
-                  fontSize: 12.5,
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                  <strong>{log.actorName}</strong>
-                  <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                    {log.timestamp}
-                  </span>
-                </div>
-                <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
-                  {log.action}
-                </div>
-                {log.newValue ? (
-                  <div
-                    className="mono"
+        {/* 6. PORTAFOLIO DE EVENTOS ESTILO PANE PROJECTS (7 COLS) */}
+        <section className="card glass card-padded span-7">
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Portafolio de Eventos
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Haz clic en un evento para abrir Lista, Kanban, Excel y Pagos
+              </p>
+            </div>
+            {permissions.canViewCosts ? (
+              <span className="pill pill-emerald mono">
+                Contratos: {formatCompactCop(totalContract)}
+              </span>
+            ) : null}
+          </div>
+
+          <div style={{ display: "grid", gap: 8 }}>
+            {visibleEvents.map((ev, idx) => {
+              const evTasks = visibleTasks.filter((t) => t.eventId === ev.id);
+              const pct = computeEventProgress(evTasks);
+              const evSpent = scopedExpenses
+                .filter((x) => x.eventId === ev.id)
+                .reduce((a, b) => a + b.amountCop, 0);
+              const iconColors = ["#2f7cf6", "#8b5cf6", "#22a559", "#f2711c"];
+              const col = iconColors[idx % iconColors.length];
+
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedEventId(ev.id);
+                    setActiveSection("event-workspace");
+                    setActiveEventTab("list");
+                  }}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "auto 1fr auto",
+                    alignItems: "center",
+                    gap: 12,
+                    padding: "10px 12px",
+                    borderRadius: 16,
+                    background: "var(--fill-hover)",
+                    textAlign: "left",
+                    transition: "background 0.18s var(--ease), transform 0.18s var(--spring)",
+                  }}
+                >
+                  <span
                     style={{
-                      fontSize: 11,
-                      color: "var(--brand-text)",
-                      marginTop: 2,
+                      width: 36,
+                      height: 36,
+                      borderRadius: 11,
+                      background: `linear-gradient(135deg, ${col}, color-mix(in srgb, ${col} 70%, #000))`,
+                      color: "#fff",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: `inset 0 1px 1px rgba(255,255,255,0.45), 0 6px 14px -5px ${col}`,
                     }}
                   >
-                    {log.fieldChanged ? `${log.fieldChanged}: ` : ""}
-                    {log.oldValue ? `${log.oldValue} → ` : ""}
-                    {log.newValue}
+                    <FolderKanban size={17} />
+                  </span>
+
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                      <span className="mono" style={{ fontSize: 11, color: "var(--accent-ink)", fontWeight: 700 }}>
+                        {ev.code}
+                      </span>
+                      <span style={{ fontWeight: 700, fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {ev.name}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 5 }}>
+                      <div className="progress-track" style={{ maxWidth: 180 }}>
+                        <div className="progress-fill" style={{ width: `${pct}%`, background: col }} />
+                      </div>
+                      <span className="mono" style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+                        {pct}%
+                      </span>
+                      {permissions.canViewCosts ? (
+                        <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>
+                          {formatCompactCop(evSpent)} / {formatCompactCop(ev.approvedBudgetCop)}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
-                ) : null}
-              </div>
-            ))}
+
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span
+                      className={`pill ${
+                        ev.status === "En evaluación"
+                          ? "pill-amber"
+                          : ev.status === "Finalizado"
+                          ? "pill-emerald"
+                          : "pill-blue"
+                      }`}
+                      style={{ fontSize: 11 }}
+                    >
+                      {ev.status}
+                    </span>
+                    <ArrowUpRight size={15} style={{ color: "var(--text-3)" }} />
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
+
+        {/* 7. EQUIPO & ACTIVIDAD EN VIVO ("RIGHT NOW") (5 COLS) */}
+        <section className="card glass card-padded span-5">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                Ahora Mismo
+              </h2>
+              <p style={{ fontSize: 12.5, color: "var(--text-3)" }}>
+                Equipo y trazabilidad en vivo
+              </p>
+            </div>
+
+            <div className="seg">
+              <button
+                type="button"
+                className={`seg-btn ${rightTab === "team" ? "active" : ""}`}
+                onClick={() => setRightTab("team")}
+              >
+                Equipo
+              </button>
+              <button
+                type="button"
+                className={`seg-btn ${rightTab === "activity" ? "active" : ""}`}
+                onClick={() => setRightTab("activity")}
+              >
+                Actividad
+              </button>
+            </div>
+          </div>
+
+          {rightTab === "team" ? (
+            <div style={{ display: "grid", gap: 8 }}>
+              {users
+                .filter((u) => u.role !== "proveedor")
+                .slice(0, 6)
+                .map((u) => {
+                  const openTasks = visibleTasks.filter(
+                    (t) =>
+                      t.assigneeIds.includes(u.id) &&
+                      t.status !== "Completada" &&
+                      t.status !== "Cancelada"
+                  ).length;
+                  return (
+                    <div
+                      key={u.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "7px 10px",
+                        borderRadius: 12,
+                        background: "var(--fill-hover)",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                        <span
+                          className="avatar"
+                          style={{ background: u.avatarColor, width: 30, height: 30 }}
+                        >
+                          {u.initials}
+                        </span>
+                        <div>
+                          <div style={{ fontWeight: 650, fontSize: 12.5 }}>
+                            {u.fullName}
+                          </div>
+                          <div style={{ fontSize: 11, color: "var(--text-3)" }}>
+                            {u.jobTitle}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="pill pill-slate mono" style={{ fontSize: 11 }}>
+                        {openTasks} activas
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+          ) : (
+            <div style={{ display: "grid", gap: 9, maxHeight: 270, overflowY: "auto" }}>
+              {activityLogs.slice(0, 7).map((log) => (
+                <div
+                  key={log.id}
+                  style={{
+                    paddingBottom: 8,
+                    borderBottom: "1px solid var(--sep)",
+                    fontSize: 12,
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <strong>{log.actorName}</strong>
+                    <span style={{ fontSize: 11, color: "var(--text-3)" }}>
+                      {log.timestamp}
+                    </span>
+                  </div>
+                  <div style={{ color: "var(--text-2)", marginTop: 2 }}>{log.action}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

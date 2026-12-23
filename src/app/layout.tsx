@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" data-theme="dark" data-wall="ash" suppressHydrationWarning>
       <body className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
         {children}
       </body>

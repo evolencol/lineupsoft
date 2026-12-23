@@ -107,6 +107,8 @@ interface LineUpContextValue {
   supabaseReady: boolean;
   theme: "light" | "dark";
   toggleTheme: () => void;
+  wall: "ash" | "aurora" | "tide" | "ember";
+  setWall: (w: "ash" | "aurora" | "tide" | "ember") => void;
   currentUser: UserProfile | null;
   permissions: RolePermissions;
   loginWithCredentials: (
@@ -374,7 +376,8 @@ function buildInitialState(): PersistedWorkspaceState {
 export function LineUpProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [wall, setWallState] = useState<"ash" | "aurora" | "tide" | "ember">("ash");
   const [state, setState] = useState<PersistedWorkspaceState>(buildInitialState);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
@@ -426,12 +429,23 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
         | "light"
         | "dark"
         | null;
-      if (savedTheme === "dark" || savedTheme === "light") {
-        setTheme(savedTheme);
-        document.documentElement.setAttribute("data-theme", savedTheme);
-      } else {
-        document.documentElement.setAttribute("data-theme", "light");
-      }
+      const initialTheme =
+        savedTheme === "dark" || savedTheme === "light" ? savedTheme : "dark";
+      setTheme(initialTheme);
+      document.documentElement.setAttribute("data-theme", initialTheme);
+
+      const savedWall = localStorage.getItem("lineup_os_wall_v1") as
+        | "ash"
+        | "aurora"
+        | "tide"
+        | "ember"
+        | null;
+      const initialWall =
+        savedWall && ["ash", "aurora", "tide", "ember"].includes(savedWall)
+          ? savedWall
+          : "ash";
+      setWallState(initialWall);
+      document.documentElement.setAttribute("data-wall", initialWall);
 
       const rawWorkspace = localStorage.getItem(STORAGE_KEY);
       let loadedUsers = SEED_USERS;
@@ -502,6 +516,14 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+  }, []);
+
+  const setWall = useCallback((nextWall: "ash" | "aurora" | "tide" | "ember") => {
+    setWallState(nextWall);
+    document.documentElement.setAttribute("data-wall", nextWall);
+    try {
+      localStorage.setItem("lineup_os_wall_v1", nextWall);
+    } catch {}
   }, []);
 
   // Permisos activos según Matriz de Roles 2.2
@@ -2645,6 +2667,8 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
     supabaseReady,
     theme,
     toggleTheme,
+    wall,
+    setWall,
     currentUser,
     permissions,
     loginWithCredentials,

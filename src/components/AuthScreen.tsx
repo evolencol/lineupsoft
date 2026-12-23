@@ -9,6 +9,7 @@ import {
   Lock,
   Mail,
   Moon,
+  Palette,
   ShieldCheck,
   Sun,
   UserPlus,
@@ -16,6 +17,7 @@ import {
 import { useLineUp } from "@/context/LineUpContext";
 import { AppRole, ROLE_MATRIX, SpaceSlug } from "@/types/lineup";
 import { createClient } from "@/lib/supabase/client";
+import { WallPreset } from "./LiquidGlassFX";
 
 export function AuthScreen() {
   const {
@@ -26,6 +28,8 @@ export function AuthScreen() {
     loginAsDemoUser,
     theme,
     toggleTheme,
+    wall,
+    setWall,
     supabaseReady,
   } = useLineUp();
 
@@ -34,7 +38,6 @@ export function AuthScreen() {
   const [password, setPassword] = useState("LineUp2026*");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Registro
   const [fullName, setFullName] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [department, setDepartment] = useState<SpaceSlug>("produccion");
@@ -100,12 +103,12 @@ export function AuthScreen() {
         return;
       }
     } else {
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 350));
       setLoading(false);
     }
     setFeedback({
       type: "success",
-      message: `Enviamos instrucciones de restablecimiento a ${email.trim()}. (En el preview puedes ingresar con la clave corporativa LineUp2026*)`,
+      message: `Enviamos instrucciones de restablecimiento a ${email.trim()}. (En este preview puedes ingresar con LineUp2026*)`,
     });
   };
 
@@ -123,71 +126,95 @@ export function AuthScreen() {
 
   return (
     <div className="auth-layout">
-      {/* Columna Izquierda: Contexto corporativo Line Up Entretenimiento */}
-      <section className="auth-showcase">
+      {/* Tarjeta izquierda Liquid Glass */}
+      <section className="auth-showcase glass">
         <div>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 34 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              marginBottom: 28,
+            }}
+          >
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <div className="brand-logo" style={{ width: 40, height: 40, fontSize: 15 }}>
+              <div className="brand-logo" style={{ width: 42, height: 42, fontSize: 15 }}>
                 LU
               </div>
               <div>
-                <div style={{ fontWeight: 800, fontSize: 17, letterSpacing: "-0.02em", color: "#fff" }}>
+                <div
+                  style={{
+                    fontWeight: 800,
+                    fontSize: 16,
+                    letterSpacing: "-0.02em",
+                  }}
+                >
                   LINE UP ENTRETENIMIENTO S.A.S.
                 </div>
-                <div style={{ fontSize: 12, color: "hsl(215, 16%, 70%)" }}>
-                  Work OS · Gestión Integral de Eventos, Operaciones y Pagos
+                <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+                  Work OS · Gestión Colaborativa de Eventos & Pagos
                 </div>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="btn btn-sm"
-              style={{
-                background: "rgba(255,255,255,0.1)",
-                color: "#fff",
-                border: "1px solid rgba(255,255,255,0.16)",
-              }}
-              id="auth-theme-toggle"
-            >
-              {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
-              {theme === "light" ? "Oscuro" : "Claro"}
-            </button>
+
+            <div style={{ display: "flex", gap: 6 }}>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => {
+                  const order: WallPreset[] = ["ash", "aurora", "tide", "ember"];
+                  const next = order[(order.indexOf(wall) + 1) % order.length];
+                  setWall(next);
+                }}
+                title="Cambiar atmósfera de fondo"
+              >
+                <Palette size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="icon-btn"
+                id="auth-theme-toggle"
+                title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+              >
+                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+              </button>
+            </div>
           </div>
 
           <h1
             style={{
-              fontSize: "clamp(26px, 3vw, 36px)",
-              fontWeight: 800,
-              lineHeight: 1.16,
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(28px, 3vw, 40px)",
+              fontWeight: 750,
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
-              marginBottom: 16,
-              color: "#ffffff",
+              marginBottom: 14,
             }}
           >
-            Cada evento, presupuesto, proveedor y soporte tributario en un solo lugar.
+            Cada evento, presupuesto, proveedor y soporte en un solo espacio cristalino.
           </h1>
           <p
             style={{
               fontSize: 14.5,
-              color: "hsl(214, 18%, 76%)",
+              color: "var(--text-2)",
               maxWidth: 540,
-              lineHeight: 1.6,
-              marginBottom: 28,
+              lineHeight: 1.55,
+              marginBottom: 24,
             }}
           >
-            Plataforma colaborativa diseñada a medida para centralizar Dirección, Producción,
-            Contabilidad, Comercial y Mercadeo — con tableros estilo Monday/ClickUp, control en
-            pesos colombianos (COP) y validación automática de pagos DIAN.
+            Diseñado para Dirección, Producción, Contabilidad, Comercial y Mercadeo de Line Up
+            Entretenimiento — combinando agilidad tipo Monday/ClickUp, control financiero en COP y
+            validación tributaria automática.
           </p>
 
-          <div style={{ display: "grid", gap: 12, maxWidth: 540 }}>
+          <div style={{ display: "grid", gap: 11, maxWidth: 540 }}>
             {[
-              "Jerarquía de 7 niveles: Espacios, Carpetas, Eventos (EVT-2026-NNN), Etapas, Tareas y Subtareas.",
-              "Vistas sincronizadas: Lista agrupable, Tablero Kanban Drag & Drop, Hoja tipo Excel, Calendario y Mi Trabajo.",
-              "Bloqueo automático de pagos sin RUT, Certificación Bancaria, Factura/Cuenta de Cobro, Contrato y Planilla PILA.",
-              "Control financiero COP con autorización de sobrecostos por Gerencia y exportación compatible con Alegra ERP.",
+              "Jerarquía completa de 7 niveles y código automático EVT-2026-NNN.",
+              "Vistas Lista, Tablero Kanban Drag & Drop, Hoja Excel, Calendario y Gantt.",
+              "Bloqueo obligatorio de pagos sin los 5 soportes (RUT, Bancaria, Factura, Contrato y PILA).",
+              "Control de sobrecostos por Gerencia, Cronómetro en Dynamic Island y Copiloto IA.",
             ].map((item, idx) => (
               <div
                 key={idx}
@@ -196,12 +223,12 @@ export function AuthScreen() {
                   alignItems: "flex-start",
                   gap: 10,
                   fontSize: 13.5,
-                  color: "hsl(210, 22%, 88%)",
+                  color: "var(--text-2)",
                 }}
               >
                 <CheckCircle2
                   size={17}
-                  style={{ color: "hsl(168, 76%, 48%)", flexShrink: 0, marginTop: 2 }}
+                  style={{ color: "var(--green)", flexShrink: 0, marginTop: 2 }}
                 />
                 <span>{item}</span>
               </div>
@@ -216,36 +243,30 @@ export function AuthScreen() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 12,
-            paddingTop: 18,
-            borderTop: "1px solid rgba(255,255,255,0.1)",
+            paddingTop: 16,
+            borderTop: "1px solid var(--sep)",
             fontSize: 12,
-            color: "hsl(215, 16%, 68%)",
+            color: "var(--text-3)",
           }}
         >
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <ShieldCheck size={15} style={{ color: "hsl(168, 76%, 48%)" }} />
-            Cumplimiento Ley 1581 Habeas Data · Zona GMT-5 Colombia · Moneda COP
+            <ShieldCheck size={15} style={{ color: "var(--green)" }} />
+            Ley 1581 Habeas Data · GMT-5 Colombia · COP
           </span>
           <span>
             {supabaseReady
               ? "Supabase Auth Conectado"
-              : "Preview Activo · Esquema SQL Supabase Listo"}
+              : "Liquid Glass Preview · Supabase SQL Listo"}
           </span>
         </div>
       </section>
 
-      {/* Columna Derecha: Formulario de Autenticación + Acceso Rápido por Rol */}
+      {/* Tarjeta derecha Formulario Glass */}
       <section className="auth-form-side">
-        <div className="auth-card">
+        <div className="auth-card glass glass--thick">
           <div
-            style={{
-              display: "flex",
-              gap: 6,
-              padding: 4,
-              background: "var(--bg-surface-subtle)",
-              borderRadius: "var(--radius-sm)",
-              marginBottom: 20,
-            }}
+            className="seg"
+            style={{ width: "100%", marginBottom: 20 }}
           >
             <button
               type="button"
@@ -254,14 +275,9 @@ export function AuthScreen() {
                 setMode("login");
                 setFeedback(null);
               }}
-              className="btn btn-sm"
-              style={{
-                flex: 1,
-                background: mode === "login" ? "var(--bg-surface)" : "transparent",
-                boxShadow: mode === "login" ? "var(--shadow-xs)" : "none",
-              }}
+              className={`seg-btn ${mode === "login" ? "active" : ""}`}
             >
-              <Lock size={13} /> Iniciar sesión
+              <Lock size={12} style={{ marginRight: 5 }} /> Iniciar sesión
             </button>
             <button
               type="button"
@@ -270,14 +286,9 @@ export function AuthScreen() {
                 setMode("register");
                 setFeedback(null);
               }}
-              className="btn btn-sm"
-              style={{
-                flex: 1,
-                background: mode === "register" ? "var(--bg-surface)" : "transparent",
-                boxShadow: mode === "register" ? "var(--shadow-xs)" : "none",
-              }}
+              className={`seg-btn ${mode === "register" ? "active" : ""}`}
             >
-              <UserPlus size={13} /> Crear cuenta
+              <UserPlus size={12} style={{ marginRight: 5 }} /> Crear cuenta
             </button>
             <button
               type="button"
@@ -286,33 +297,26 @@ export function AuthScreen() {
                 setMode("recover");
                 setFeedback(null);
               }}
-              className="btn btn-sm"
-              style={{
-                flex: 1,
-                background: mode === "recover" ? "var(--bg-surface)" : "transparent",
-                boxShadow: mode === "recover" ? "var(--shadow-xs)" : "none",
-              }}
+              className={`seg-btn ${mode === "recover" ? "active" : ""}`}
             >
-              <KeyRound size={13} /> Recuperar
+              <KeyRound size={12} style={{ marginRight: 5 }} /> Recuperar
             </button>
           </div>
 
           {feedback ? (
             <div
               style={{
-                padding: "10px 12px",
-                borderRadius: "var(--radius-sm)",
+                padding: "10px 13px",
+                borderRadius: "var(--r-sm)",
                 marginBottom: 14,
                 fontSize: 12.5,
-                fontWeight: 500,
+                fontWeight: 550,
                 background:
                   feedback.type === "error"
-                    ? "var(--accent-coral-soft)"
-                    : "var(--accent-emerald-soft)",
+                    ? "var(--danger-soft)"
+                    : "var(--green-soft)",
                 color:
-                  feedback.type === "error"
-                    ? "var(--accent-coral)"
-                    : "var(--accent-emerald)",
+                  feedback.type === "error" ? "var(--danger)" : "var(--green)",
               }}
             >
               {feedback.message}
@@ -330,10 +334,10 @@ export function AuthScreen() {
                     size={15}
                     style={{
                       position: "absolute",
-                      left: 11,
+                      left: 12,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "var(--text-muted)",
+                      color: "var(--text-3)",
                     }}
                   />
                   <input
@@ -341,7 +345,7 @@ export function AuthScreen() {
                     type="email"
                     required
                     className="input"
-                    style={{ paddingLeft: 34 }}
+                    style={{ paddingLeft: 36 }}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nombre@lineupentertainment.co"
@@ -359,7 +363,7 @@ export function AuthScreen() {
                     type={showPassword ? "text" : "password"}
                     required
                     className="input"
-                    style={{ paddingRight: 36 }}
+                    style={{ paddingRight: 38 }}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -370,10 +374,10 @@ export function AuthScreen() {
                     aria-label="Mostrar contraseña"
                     style={{
                       position: "absolute",
-                      right: 10,
+                      right: 11,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "var(--text-muted)",
+                      color: "var(--text-3)",
                     }}
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -386,7 +390,7 @@ export function AuthScreen() {
                 id="btn-submit-login"
                 disabled={loading}
                 className="btn btn-primary"
-                style={{ width: "100%", padding: "10px 14px", marginTop: 4 }}
+                style={{ width: "100%", height: 42, marginTop: 4 }}
               >
                 {loading ? "Verificando credenciales..." : "Ingresar al Workspace Line Up"}
               </button>
@@ -498,7 +502,7 @@ export function AuthScreen() {
                   alignItems: "flex-start",
                   gap: 8,
                   fontSize: 12,
-                  color: "var(--text-secondary)",
+                  color: "var(--text-2)",
                   cursor: "pointer",
                 }}
               >
@@ -519,7 +523,7 @@ export function AuthScreen() {
                 id="btn-submit-register"
                 disabled={loading}
                 className="btn btn-primary"
-                style={{ width: "100%", padding: "10px 14px" }}
+                style={{ width: "100%", height: 42 }}
               >
                 {loading ? "Creando cuenta..." : "Crear cuenta e ingresar"}
               </button>
@@ -528,9 +532,8 @@ export function AuthScreen() {
 
           {mode === "recover" ? (
             <form onSubmit={handleRecoverSubmit} style={{ display: "grid", gap: 12 }}>
-              <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                Ingresa tu correo registrado para recibir el enlace seguro de recuperación de
-                acceso.
+              <p style={{ fontSize: 13, color: "var(--text-2)" }}>
+                Ingresa tu correo registrado para recibir el enlace seguro de recuperación.
               </p>
               <div>
                 <label className="field-label" htmlFor="recover-email">
@@ -549,19 +552,18 @@ export function AuthScreen() {
                 type="submit"
                 className="btn btn-primary"
                 disabled={loading}
-                style={{ width: "100%", padding: "10px 14px" }}
+                style={{ width: "100%", height: 42 }}
               >
                 Enviar enlace de recuperación
               </button>
             </form>
           ) : null}
 
-          {/* Selector rápido de Roles para validar la Matriz de Permisos 2.2 */}
           <div
             style={{
               marginTop: 22,
               paddingTop: 18,
-              borderTop: "1px solid var(--border-subtle)",
+              borderTop: "1px solid var(--sep)",
             }}
           >
             <div
@@ -574,16 +576,16 @@ export function AuthScreen() {
             >
               <span
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 11,
                   fontWeight: 700,
                   textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  color: "var(--text-secondary)",
+                  letterSpacing: "0.06em",
+                  color: "var(--text-3)",
                 }}
               >
-                Acceso rápido por Rol (Prueba Matriz 2.2)
+                Acceso rápido por Rol (Matriz 2.2)
               </span>
-              <span className="pill pill-brand" style={{ fontSize: 10.5 }}>
+              <span className="pill pill-blue" style={{ fontSize: 10.5 }}>
                 1 clic
               </span>
             </div>
@@ -603,7 +605,6 @@ export function AuthScreen() {
                       className="avatar"
                       style={{
                         background: u.avatarColor,
-                        border: "none",
                         width: 29,
                         height: 29,
                       }}
@@ -616,7 +617,7 @@ export function AuthScreen() {
                           display: "block",
                           fontSize: 12.5,
                           fontWeight: 700,
-                          color: "var(--text-primary)",
+                          color: "var(--text)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -628,7 +629,7 @@ export function AuthScreen() {
                         style={{
                           display: "block",
                           fontSize: 11,
-                          color: "var(--text-secondary)",
+                          color: "var(--text-3)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",

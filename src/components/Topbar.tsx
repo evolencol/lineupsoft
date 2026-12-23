@@ -4,25 +4,32 @@ import React, { useState } from "react";
 import {
   Bell,
   Bot,
-  FileInput,
   LogOut,
   Menu,
   Moon,
+  Palette,
   Plus,
   Search,
   Shield,
-  Square,
   Sun,
-  Wifi,
-  WifiOff,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { ROLE_MATRIX } from "@/types/lineup";
+import { WallPreset } from "./LiquidGlassFX";
+
+const WALL_LABELS: Record<WallPreset, string> = {
+  ash: "Ash",
+  aurora: "Aurora",
+  tide: "Tide",
+  ember: "Ember",
+};
 
 export function Topbar({
   onToggleMobileSidebar,
+  onOpenCommandPalette,
 }: {
   onToggleMobileSidebar: () => void;
+  onOpenCommandPalette: () => void;
 }) {
   const {
     currentUser,
@@ -30,17 +37,13 @@ export function Topbar({
     permissions,
     theme,
     toggleTheme,
-    isOnline,
+    wall,
+    setWall,
     globalSearch,
     setGlobalSearch,
     notifications,
     markAllNotificationsRead,
-    activeTimer,
-    timerElapsedSeconds,
-    stopTimerAndLog,
-    tasks,
     setIsNewEventModalOpen,
-    setIsIntakeModalOpen,
     setIsCopilotOpen,
     loginAsDemoUser,
     logout,
@@ -51,162 +54,134 @@ export function Topbar({
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [wallMenuOpen, setWallMenuOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const activeTimerTask = activeTimer
-    ? tasks.find((t) => t.id === activeTimer.taskId)
-    : undefined;
-
-  const formatTimer = (sec: number) => {
-    const mins = Math.floor(sec / 60);
-    const rem = sec % 60;
-    return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
-  };
 
   return (
-    <header className="topbar">
-      <div className="topbar-left">
-        <button
-          type="button"
-          className="icon-btn mobile-menu-toggle"
-          onClick={onToggleMobileSidebar}
-          aria-label="Abrir menú"
-        >
-          <Menu size={17} />
-        </button>
+    <div className="topbar-floating no-print">
+      <button
+        type="button"
+        className="icon-btn glass glass--chrome mobile-menu-toggle"
+        onClick={onToggleMobileSidebar}
+        aria-label="Abrir menú"
+      >
+        <Menu size={17} />
+      </button>
 
-        <div className="search-box">
-          <Search size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+      {/* Píldora flotante estilo Pane (.toolbar__tools.glass.glass--chrome) */}
+      <div className="toolbar-pill glass glass--chrome">
+        <div className="search-pill">
+          <Search size={15} style={{ color: "var(--text-3)", flexShrink: 0 }} />
           <input
             id="global-search-input"
             type="text"
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
-            placeholder="Buscar evento (EVT-2026), tarea o proveedor..."
+            placeholder="Buscar evento o tarea..."
           />
-          {globalSearch ? (
-            <button
-              type="button"
-              onClick={() => setGlobalSearch("")}
-              style={{ fontSize: 11, color: "var(--text-muted)" }}
-            >
-              Limpiar
-            </button>
-          ) : null}
-        </div>
-
-        <span
-          className={`pill ${isOnline ? "pill-emerald" : "pill-amber"}`}
-          title={
-            isOnline
-              ? "Sincronización activa"
-              : "Modo sin conexión (Offline) — cambios guardados localmente"
-          }
-        >
-          {isOnline ? <Wifi size={12} /> : <WifiOff size={12} />}
-          {isOnline ? "En línea" : "Modo Offline"}
-        </span>
-      </div>
-
-      <div className="topbar-right">
-        {/* Cronómetro en vivo */}
-        {activeTimer ? (
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "5px 10px",
-              borderRadius: "var(--radius-sm)",
-              background: "var(--accent-coral-soft)",
-              color: "var(--accent-coral)",
-              fontWeight: 700,
-              fontSize: 12,
-            }}
-          >
-            <span className="mono">{formatTimer(timerElapsedSeconds)}</span>
-            <span
-              style={{
-                maxWidth: 130,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {activeTimerTask?.title || "Tarea"}
-            </span>
-            <button
-              type="button"
-              onClick={() => stopTimerAndLog()}
-              title="Detener y registrar horas"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                background: "var(--accent-coral)",
-                color: "#fff",
-                borderRadius: 4,
-                padding: "2px 6px",
-                fontSize: 11,
-              }}
-            >
-              <Square size={10} /> Guardar
-            </button>
-          </div>
-        ) : null}
-
-        {currentUser?.role !== "proveedor" ? (
           <button
             type="button"
-            id="topbar-intake-btn"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setIsIntakeModalOpen(true)}
-            title="Formulario de Solicitud / Intake"
+            className="kbd-chip"
+            onClick={onOpenCommandPalette}
+            title="Abrir Paleta de Comando (⌘K)"
           >
-            <FileInput size={14} />
-            <span>Solicitud Intake</span>
+            ⌘K
           </button>
-        ) : null}
+        </div>
 
         {permissions.canCreateEdit ? (
           <button
             type="button"
             id="topbar-new-event-btn"
-            className="btn btn-primary btn-sm"
+            className="icon-btn"
             onClick={() => setIsNewEventModalOpen(true)}
+            title="Crear Nuevo Evento"
           >
-            <Plus size={14} />
-            <span>Nuevo Evento</span>
+            <Plus size={17} />
           </button>
         ) : null}
 
         <button
           type="button"
           id="topbar-copilot-btn"
-          className="btn btn-secondary btn-sm"
+          className="icon-btn"
           onClick={() => setIsCopilotOpen(true)}
-          style={{
-            borderColor: "var(--brand-primary)",
-            color: "var(--brand-text)",
-            background: "var(--brand-soft)",
-          }}
+          title="Copiloto IA Line Up"
+          style={{ color: "var(--accent-ink)" }}
         >
-          <Bot size={15} />
-          <span>Copiloto IA</span>
+          <Bot size={17} />
         </button>
 
-        {/* Selector Claro / Oscuro (Sección 8: Tema: Ambos) */}
+        {/* Selector de Fondo / Wallpaper */}
+        <div style={{ position: "relative" }}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => {
+              setWallMenuOpen((v) => !v);
+              setNotifOpen(false);
+              setRoleMenuOpen(false);
+            }}
+            title={`Atmósfera visual: ${WALL_LABELS[wall]}`}
+          >
+            <Palette size={16} />
+          </button>
+
+          {wallMenuOpen ? (
+            <div
+              className="glass glass--thick"
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 50,
+                width: 175,
+                padding: 8,
+                borderRadius: 18,
+                zIndex: 55,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: "var(--text-3)",
+                  padding: "4px 8px 6px",
+                  textTransform: "uppercase",
+                }}
+              >
+                Fondo Glass
+              </div>
+              {(["ash", "aurora", "tide", "ember"] as WallPreset[]).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => {
+                    setWall(w);
+                    setWallMenuOpen(false);
+                  }}
+                  className={`nav-item ${wall === w ? "active" : ""}`}
+                  style={{ padding: "6px 10px", fontSize: 12.5 }}
+                >
+                  <span>{WALL_LABELS[w]}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Toggle Tema Claro / Oscuro */}
         <button
           type="button"
           id="topbar-theme-btn"
           className="icon-btn"
           onClick={toggleTheme}
-          title={theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
+          title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
         >
-          {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </button>
 
-        {/* Centro de Notificaciones */}
+        {/* Notificaciones con indicador rojo */}
         <div style={{ position: "relative" }}>
           <button
             type="button"
@@ -215,6 +190,7 @@ export function Topbar({
             onClick={() => {
               setNotifOpen((v) => !v);
               setRoleMenuOpen(false);
+              setWallMenuOpen(false);
             }}
             title="Centro de notificaciones"
           >
@@ -223,56 +199,52 @@ export function Topbar({
               <span
                 style={{
                   position: "absolute",
-                  top: -4,
-                  right: -4,
-                  background: "var(--accent-coral)",
-                  color: "#fff",
-                  fontSize: 10,
-                  fontWeight: 800,
-                  minWidth: 17,
-                  height: 17,
-                  borderRadius: 999,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "0 4px",
+                  top: 6,
+                  right: 7,
+                  width: 9,
+                  height: 9,
+                  borderRadius: 99,
+                  background: "var(--danger)",
+                  boxShadow: "0 0 0 2px var(--av-ring)",
                 }}
-              >
-                {unreadCount}
-              </span>
+              />
             ) : null}
           </button>
 
           {notifOpen ? (
             <div
-              className="card"
+              className="glass glass--thick"
               style={{
                 position: "absolute",
                 right: 0,
-                top: 42,
+                top: 52,
                 width: 360,
-                maxHeight: 430,
+                maxHeight: 420,
                 overflowY: "auto",
-                boxShadow: "var(--shadow-lg)",
-                zIndex: 50,
+                borderRadius: 22,
+                zIndex: 55,
               }}
             >
               <div
                 style={{
-                  padding: "12px 14px",
-                  borderBottom: "1px solid var(--border-subtle)",
+                  padding: "13px 16px",
+                  borderBottom: "1px solid var(--sep)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                 }}
               >
-                <span style={{ fontWeight: 700, fontSize: 13 }}>
-                  Centro de Notificaciones ({unreadCount} nuevas)
+                <span style={{ fontWeight: 750, fontSize: 13 }}>
+                  Notificaciones ({unreadCount} nuevas)
                 </span>
                 <button
                   type="button"
                   onClick={markAllNotificationsRead}
-                  style={{ fontSize: 11.5, color: "var(--brand-primary)", fontWeight: 600 }}
+                  style={{
+                    fontSize: 11.5,
+                    color: "var(--accent-ink)",
+                    fontWeight: 650,
+                  }}
                 >
                   Marcar leídas
                 </button>
@@ -292,9 +264,9 @@ export function Topbar({
                     setNotifOpen(false);
                   }}
                   style={{
-                    padding: "11px 14px",
-                    borderBottom: "1px solid var(--border-subtle)",
-                    background: n.read ? "transparent" : "var(--brand-soft)",
+                    padding: "11px 15px",
+                    borderBottom: "1px solid var(--sep)",
+                    background: n.read ? "transparent" : "var(--blue-soft)",
                     cursor: "pointer",
                   }}
                 >
@@ -306,19 +278,23 @@ export function Topbar({
                       marginBottom: 3,
                     }}
                   >
-                    <span style={{ fontWeight: 700, fontSize: 12.5 }}>{n.title}</span>
-                    <span style={{ fontSize: 11, color: "var(--text-muted)", flexShrink: 0 }}>
+                    <span style={{ fontWeight: 700, fontSize: 12.5 }}>
+                      {n.title}
+                    </span>
+                    <span
+                      style={{ fontSize: 11, color: "var(--text-3)", flexShrink: 0 }}
+                    >
                       {n.createdAt}
                     </span>
                   </div>
-                  <p style={{ fontSize: 12, color: "var(--text-secondary)" }}>{n.body}</p>
+                  <p style={{ fontSize: 12, color: "var(--text-2)" }}>{n.body}</p>
                 </div>
               ))}
             </div>
           ) : null}
         </div>
 
-        {/* Perfil Activo + Cambiador Rápido de Rol (Matriz 2.2) + Logout */}
+        {/* Avatar de Usuario & Cambiador de Rol */}
         {currentUser ? (
           <div style={{ position: "relative" }}>
             <button
@@ -327,87 +303,74 @@ export function Topbar({
               onClick={() => {
                 setRoleMenuOpen((v) => !v);
                 setNotifOpen(false);
+                setWallMenuOpen(false);
               }}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 8,
-                padding: "4px 9px 4px 5px",
-                borderRadius: "var(--radius-sm)",
-                border: "1px solid var(--border-subtle)",
-                background: "var(--bg-surface-subtle)",
+                gap: 7,
+                padding: "3px 10px 3px 4px",
+                borderRadius: 999,
+                background: "var(--fill)",
               }}
+              title="Cambiar de Rol o Cerrar Sesión"
             >
               <span
                 className="avatar"
                 style={{
                   background: currentUser.avatarColor,
-                  width: 28,
-                  height: 28,
-                  border: "none",
+                  width: 32,
+                  height: 32,
                 }}
               >
                 {currentUser.initials}
               </span>
-              <span style={{ textAlign: "left" }}>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    lineHeight: 1.15,
-                  }}
-                >
-                  {currentUser.fullName}
-                </span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: 10.5,
-                    color: "var(--brand-text)",
-                    fontWeight: 600,
-                  }}
-                >
-                  {ROLE_MATRIX[currentUser.role].label}
-                </span>
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: 650,
+                  color: "var(--text)",
+                }}
+              >
+                {currentUser.fullName.split(" ")[0]}
               </span>
             </button>
 
             {roleMenuOpen ? (
               <div
-                className="card"
+                className="glass glass--thick"
                 style={{
                   position: "absolute",
                   right: 0,
-                  top: 44,
+                  top: 52,
                   width: 315,
-                  boxShadow: "var(--shadow-lg)",
-                  zIndex: 50,
-                  padding: 12,
+                  borderRadius: 22,
+                  zIndex: 55,
+                  padding: 14,
                 }}
               >
                 <div
                   style={{
                     paddingBottom: 10,
                     marginBottom: 10,
-                    borderBottom: "1px solid var(--border-subtle)",
+                    borderBottom: "1px solid var(--sep)",
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: 13 }}>
+                  <div style={{ fontWeight: 750, fontSize: 13.5 }}>
                     {currentUser.fullName}
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                  <div style={{ fontSize: 11.5, color: "var(--text-2)" }}>
                     {currentUser.email}
                   </div>
                   <div
                     style={{
                       display: "flex",
                       flexWrap: "wrap",
-                      gap: 4,
+                      gap: 5,
                       marginTop: 7,
                     }}
                   >
-                    <span className="pill pill-brand">
+                    <span className="pill pill-blue">
                       <Shield size={11} /> {permissions.label}
                     </span>
                     <span
@@ -415,26 +378,24 @@ export function Topbar({
                         permissions.canViewCosts ? "pill-emerald" : "pill-amber"
                       }`}
                     >
-                      {permissions.canViewCosts
-                        ? "Costos visibles"
-                        : "Costos confidenciales ocultos"}
+                      {permissions.canViewCosts ? "Costos visibles" : "Costos ocultos"}
                     </span>
                   </div>
                 </div>
 
                 <div
                   style={{
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: 700,
                     textTransform: "uppercase",
-                    color: "var(--text-muted)",
+                    color: "var(--text-3)",
                     marginBottom: 6,
                   }}
                 >
-                  Simular otro rol (Matriz 2.2)
+                  Cambiar Rol (Matriz 2.2)
                 </div>
 
-                <div style={{ display: "grid", gap: 4, marginBottom: 10 }}>
+                <div style={{ display: "grid", gap: 3, marginBottom: 10 }}>
                   {users.map((u) => (
                     <button
                       key={u.id}
@@ -443,22 +404,11 @@ export function Topbar({
                         loginAsDemoUser(u.id);
                         setRoleMenuOpen(false);
                       }}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "6px 8px",
-                        borderRadius: 6,
-                        background:
-                          u.id === currentUser.id
-                            ? "var(--brand-soft)"
-                            : "transparent",
-                        fontSize: 12,
-                        textAlign: "left",
-                      }}
+                      className={`nav-item ${u.id === currentUser.id ? "active" : ""}`}
+                      style={{ padding: "6px 10px", fontSize: 12 }}
                     >
-                      <span style={{ fontWeight: 600 }}>{u.fullName}</span>
-                      <span style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+                      <span style={{ fontWeight: 650 }}>{u.fullName}</span>
+                      <span style={{ fontSize: 10.5, color: "var(--text-3)" }}>
                         {ROLE_MATRIX[u.role].label}
                       </span>
                     </button>
@@ -482,6 +432,6 @@ export function Topbar({
           </div>
         ) : null}
       </div>
-    </header>
+    </div>
   );
 }
