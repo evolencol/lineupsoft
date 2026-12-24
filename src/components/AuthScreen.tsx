@@ -19,21 +19,18 @@ import { createClient } from "@/lib/supabase/client";
 
 export function AuthScreen() {
   const {
-    users,
     spaces,
     loginWithCredentials,
     registerAccount,
-    loginAsDemoUser,
     theme,
     setThemeMode,
     palette,
     setPalette,
-    supabaseReady,
   } = useLineUp();
 
   const [mode, setMode] = useState<"login" | "register" | "recover">("login");
-  const [email, setEmail] = useState("administrativo@lineupentertainment.co");
-  const [password, setPassword] = useState("LineUp2026*");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const [fullName, setFullName] = useState("");
@@ -106,21 +103,9 @@ export function AuthScreen() {
     }
     setFeedback({
       type: "success",
-      message: `Enviamos instrucciones de restablecimiento a ${email.trim()}. (En este preview puedes ingresar con LineUp2026*)`,
+      message: `Si existe una cuenta asociada, enviamos instrucciones de restablecimiento a ${email.trim()}.`,
     });
   };
-
-  const featuredDemoIds = [
-    "usr-daniela",
-    "usr-julian",
-    "usr-camila",
-    "usr-andres",
-    "usr-mateo",
-    "usr-proveedor",
-  ];
-  const demoProfiles = featuredDemoIds
-    .map((id) => users.find((u) => u.id === id))
-    .filter(Boolean);
 
   return (
     <div className="auth-viewport">
@@ -366,9 +351,11 @@ export function AuthScreen() {
                   <input
                     id="login-email"
                     type="email"
+                    autoComplete="email"
                     required
                     className="input"
                     style={{ paddingLeft: 36 }}
+                    placeholder="correo@lineupentertainment.co"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -376,16 +363,37 @@ export function AuthScreen() {
               </div>
 
               <div>
-                <label className="field-label" htmlFor="login-password">
-                  Contraseña
-                </label>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginBottom: 5,
+                  }}
+                >
+                  <label className="field-label" htmlFor="login-password" style={{ marginBottom: 0 }}>
+                    Contraseña
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("recover");
+                      setFeedback(null);
+                    }}
+                    style={{ fontSize: 12, fontWeight: 600, color: "var(--accent)" }}
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </button>
+                </div>
                 <div style={{ position: "relative" }}>
                   <input
                     id="login-password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     required
                     className="input"
                     style={{ paddingRight: 38 }}
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -572,82 +580,6 @@ export function AuthScreen() {
               </button>
             </form>
           ) : null}
-
-          {/* Acceso rápido por Rol (Matriz 2.2) */}
-          <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 10,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  color: "var(--muted)",
-                }}
-              >
-                Acceso rápido por Rol (Matriz 2.2)
-              </span>
-              <span className="pill pill-brand" style={{ fontSize: 10.5 }}>
-                {supabaseReady ? "Supabase" : "1 clic"}
-              </span>
-            </div>
-
-            <div className="role-demo-grid">
-              {demoProfiles.map((u) => {
-                if (!u) return null;
-                return (
-                  <button
-                    key={u.id}
-                    type="button"
-                    id={`demo-login-${u.id}`}
-                    onClick={() => loginAsDemoUser(u.id)}
-                    className="role-demo-btn"
-                  >
-                    <span
-                      className="avatar"
-                      style={{ background: u.avatarColor, width: 30, height: 30 }}
-                    >
-                      {u.initials}
-                    </span>
-                    <span style={{ minWidth: 0 }}>
-                      <span
-                        style={{
-                          display: "block",
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          color: "var(--ink)",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {u.fullName}
-                      </span>
-                      <span
-                        style={{
-                          display: "block",
-                          fontSize: 11,
-                          color: "var(--muted)",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {ROLE_MATRIX[u.role].label}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </section>
       </div>
     </div>
