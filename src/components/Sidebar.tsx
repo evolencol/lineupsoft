@@ -2,11 +2,12 @@
 
 import React from "react";
 import {
+  Bot,
   CalendarDays,
   CheckSquare,
   FileSpreadsheet,
   FolderKanban,
-  LayoutDashboard,
+  LayoutGrid,
   Plus,
   RotateCcw,
   Truck,
@@ -39,6 +40,7 @@ export function Sidebar({
     selectedEventId,
     setSelectedEventId,
     setIsNewEventModalOpen,
+    setIsCopilotOpen,
     tasks,
     resetDemoWorkspace,
   } = useLineUp();
@@ -66,341 +68,337 @@ export function Sidebar({
   };
 
   return (
-    <aside className={`sidebar glass glass--chrome ${mobileOpen ? "mobile-open" : ""}`}>
-      <div className="sidebar-brand" style={{ justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <div className="brand-logo">LU</div>
-          <div className="brand-titles">
-            <span className="brand-name">Line Up OS</span>
-            <span className="brand-sub">Entretenimiento S.A.S.</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="icon-btn sidebar-mobile-close"
-          onClick={onCloseMobile}
-          aria-label="Cerrar menú"
-          style={{ width: 32, height: 32 }}
-        >
-          <X size={15} />
-        </button>
-      </div>
+    <>
+      {/* RIEL CURVO ORGÁNICO DE ESCRITORIO (ESTILO ECHORA .rail) */}
+      <aside className="rail-wrap no-print" aria-label="Navegación principal">
+        <div className="rail">
+          <div className="rail__body">
+            {/* Curva orgánica superior */}
+            <svg className="rail__cap-top" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M0 100 C0 50 100 50 100 0 L0 0 Z" fill="currentColor" transform="scale(1,-1) translate(0,-100)" />
+            </svg>
+            {/* Curva orgánica inferior */}
+            <svg className="rail__cap-bottom" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M0 0 C0 50 100 50 100 100 L0 100 Z" fill="currentColor" transform="scale(1,-1) translate(0,-100)" />
+            </svg>
 
-      {/* Navegación principal con lente líquido deslizante */}
-      <div className="sidebar-section">
-        <div className="sidebar-section-label">
-          <span>Operación</span>
-        </div>
-
-        {currentUser?.role !== "proveedor" ? (
-          <>
+            {/* Logo compacto arriba */}
             <button
               type="button"
-              id="nav-dashboard"
-              className={`nav-item ${activeSection === "dashboard" ? "active" : ""}`}
-              onClick={() => goSection("dashboard")}
-            >
-              <span className="nav-item-left">
-                <LayoutDashboard size={15} />
-                <span className="nav-item-text">Inicio</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              id="nav-my-work"
-              className={`nav-item ${activeSection === "my-work" ? "active" : ""}`}
-              onClick={() => goSection("my-work")}
-            >
-              <span className="nav-item-left">
-                <CheckSquare size={15} />
-                <span className="nav-item-text">Mi Trabajo</span>
-              </span>
-              {myActionCount > 0 ? (
-                <span
-                  className="nav-badge"
-                  style={
-                    myOverdueCount > 0
-                      ? { background: "var(--danger)", color: "#fff" }
-                      : undefined
-                  }
-                >
-                  {myActionCount}
-                </span>
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              id="nav-global-calendar"
-              className={`nav-item ${activeSection === "global-calendar" ? "active" : ""}`}
-              onClick={() => goSection("global-calendar")}
-            >
-              <span className="nav-item-left">
-                <CalendarDays size={15} />
-                <span className="nav-item-text">Calendario</span>
-              </span>
-            </button>
-          </>
-        ) : null}
-
-        {permissions.canViewCosts ? (
-          <button
-            type="button"
-            id="nav-finance-hub"
-            className={`nav-item ${activeSection === "finance-hub" ? "active" : ""}`}
-            onClick={() => goSection("finance-hub")}
-          >
-            <span className="nav-item-left">
-              <Wallet size={15} />
-              <span className="nav-item-text">Finanzas COP</span>
-            </span>
-          </button>
-        ) : null}
-
-        <button
-          type="button"
-          id="nav-vendors-hub"
-          className={`nav-item ${activeSection === "vendors-hub" ? "active" : ""}`}
-          onClick={() => goSection("vendors-hub")}
-        >
-          <span className="nav-item-left">
-            <Truck size={15} />
-            <span className="nav-item-text">Proveedores & Pagos</span>
-          </span>
-        </button>
-
-        {currentUser?.role !== "proveedor" ? (
-          <>
-            <button
-              type="button"
-              id="nav-templates-intake"
-              className={`nav-item ${activeSection === "templates-intake" ? "active" : ""}`}
-              onClick={() => goSection("templates-intake")}
-            >
-              <span className="nav-item-left">
-                <FileSpreadsheet size={15} />
-                <span className="nav-item-text">Plantillas & Intake</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              id="nav-automations"
-              className={`nav-item ${activeSection === "automations" ? "active" : ""}`}
-              onClick={() => goSection("automations")}
-            >
-              <span className="nav-item-left">
-                <Zap size={15} />
-                <span className="nav-item-text">Automatizaciones</span>
-              </span>
-              <span className="nav-badge">{enabledAutomations}/10</span>
-            </button>
-          </>
-        ) : null}
-      </div>
-
-      {/* Nivel 2: Espacios / Departamentos */}
-      {currentUser?.role !== "proveedor" ? (
-        <div className="sidebar-section">
-          <div className="sidebar-section-label">
-            <span>Espacios / Áreas</span>
-          </div>
-
-          <button
-            type="button"
-            className={`nav-item ${selectedSpaceSlug === "all" ? "active" : ""}`}
-            style={{ padding: "6px 11px", fontSize: 12.5 }}
-            onClick={() => setSelectedSpaceSlug("all")}
-          >
-            <span className="nav-item-left">
-              <span className="space-dot" style={{ background: "var(--teal)" }} />
-              <span className="nav-item-text">Todas las áreas</span>
-            </span>
-          </button>
-
-          {spaces.map((sp) => (
-            <button
-              key={sp.id}
-              type="button"
-              className={`nav-item ${selectedSpaceSlug === sp.slug ? "active" : ""}`}
-              style={{ padding: "6px 11px", fontSize: 12.5 }}
-              onClick={() => setSelectedSpaceSlug(sp.slug)}
-            >
-              <span className="nav-item-left">
-                <span className="space-dot" style={{ background: sp.color }} />
-                <span className="nav-item-text">{sp.shortName}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      {/* Nivel 4: Eventos Fijados */}
-      <div className="sidebar-section" style={{ flex: 1 }}>
-        <div className="sidebar-section-label">
-          <span>Eventos ({visibleEvents.length})</span>
-          {permissions.canCreateEdit ? (
-            <button
-              type="button"
-              id="sidebar-new-event-btn"
-              onClick={() => setIsNewEventModalOpen(true)}
+              onClick={() => goSection(currentUser?.role === "proveedor" ? "vendors-hub" : "dashboard")}
+              title="Line Up Entretenimiento · Inicio"
               style={{
-                color: "var(--text)",
-                background: "var(--fill)",
-                borderRadius: 999,
-                padding: "2px 8px",
-                fontSize: 11,
-                fontWeight: 650,
+                width: 44,
+                height: 44,
+                borderRadius: 15,
+                background: "rgba(255,255,255,0.16)",
+                color: "#fff",
+                fontWeight: 800,
+                fontSize: 13.5,
+                letterSpacing: "-0.02em",
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 3,
+                justifyContent: "center",
               }}
-              title="Crear nuevo evento"
             >
-              <Plus size={11} /> Nuevo
+              LU
             </button>
-          ) : null}
-        </div>
 
-        {visibleEvents.map((ev) => {
-          const evTasks = tasks.filter((t) => t.eventId === ev.id);
-          const pct = computeEventProgress(evTasks);
-          const isSelected =
-            activeSection === "event-workspace" && selectedEventId === ev.id;
-
-          return (
-            <button
-              key={ev.id}
-              type="button"
-              id={`sidebar-event-${ev.id}`}
-              className={`nav-item ${isSelected ? "active" : ""}`}
-              onClick={() => {
-                setSelectedEventId(ev.id);
-                setActiveSection(
-                  currentUser?.role === "proveedor"
-                    ? "vendors-hub"
-                    : "event-workspace"
-                );
-                onCloseMobile();
-              }}
-            >
-              <span className="nav-item-left">
-                <FolderKanban
-                  size={14}
-                  style={{ flexShrink: 0, color: "var(--accent-ink)" }}
-                />
-                <span style={{ minWidth: 0 }}>
-                  <span
-                    className="mono"
-                    style={{
-                      display: "block",
-                      fontSize: 10,
-                      color: "var(--text-3)",
-                    }}
+            {/* Íconos principales del riel */}
+            <nav className="rail__nav">
+              {currentUser?.role !== "proveedor" ? (
+                <>
+                  <button
+                    type="button"
+                    id="nav-dashboard"
+                    className={`rail__btn ${activeSection === "dashboard" ? "active" : ""}`}
+                    onClick={() => goSection("dashboard")}
+                    title="Dashboard Gerencial"
                   >
-                    {ev.code}
-                  </span>
-                  <span
-                    className="nav-item-text"
-                    style={{ display: "block", fontSize: 12.5 }}
-                  >
-                    {ev.name}
-                  </span>
-                </span>
-              </span>
-              <span className="nav-badge mono" style={{ fontSize: 10.5 }}>
-                {pct}%
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                    <LayoutGrid size={19} />
+                  </button>
 
-      {/* Pie del Sidebar estilo Pane (.side__me) */}
-      <div
-        style={{
-          paddingTop: 10,
-          borderTop: "1px solid var(--sep)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        {currentUser ? (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 9,
-              padding: "6px 8px",
-              borderRadius: 16,
-              background: "var(--fill-hover)",
-            }}
-          >
-            <span
-              className="avatar"
-              style={{
-                background: currentUser.avatarColor,
-                width: 32,
-                height: 32,
-              }}
-            >
-              {currentUser.initials}
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <div
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
+                  <button
+                    type="button"
+                    id="nav-my-work"
+                    className={`rail__btn ${activeSection === "my-work" ? "active" : ""}`}
+                    onClick={() => goSection("my-work")}
+                    title="Mi Trabajo & Aprobaciones"
+                  >
+                    <CheckSquare size={19} />
+                    {myActionCount > 0 ? (
+                      <span
+                        className="rail__dot-badge"
+                        style={
+                          myOverdueCount > 0
+                            ? { background: "var(--bad)", color: "#fff" }
+                            : undefined
+                        }
+                      >
+                        {myActionCount}
+                      </span>
+                    ) : null}
+                  </button>
+
+                  <button
+                    type="button"
+                    id="nav-events-rail"
+                    className={`rail__btn ${activeSection === "event-workspace" ? "active" : ""}`}
+                    onClick={() => goSection("event-workspace")}
+                    title="Espacio de Eventos (Lista, Kanban, Excel)"
+                  >
+                    <FolderKanban size={19} />
+                  </button>
+
+                  <button
+                    type="button"
+                    id="nav-global-calendar"
+                    className={`rail__btn ${activeSection === "global-calendar" ? "active" : ""}`}
+                    onClick={() => goSection("global-calendar")}
+                    title="Calendario Maestro"
+                  >
+                    <CalendarDays size={19} />
+                  </button>
+                </>
+              ) : null}
+
+              {permissions.canViewCosts ? (
+                <button
+                  type="button"
+                  id="nav-finance-hub"
+                  className={`rail__btn ${activeSection === "finance-hub" ? "active" : ""}`}
+                  onClick={() => goSection("finance-hub")}
+                  title="Finanzas COP & Alegra"
+                >
+                  <Wallet size={19} />
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                id="nav-vendors-hub"
+                className={`rail__btn ${activeSection === "vendors-hub" ? "active" : ""}`}
+                onClick={() => goSection("vendors-hub")}
+                title="Proveedores, Artistas y Pagos (5 Soportes)"
               >
-                {currentUser.fullName}
-              </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "var(--text-3)",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
+                <Truck size={19} />
+              </button>
+
+              {currentUser?.role !== "proveedor" ? (
+                <>
+                  <button
+                    type="button"
+                    id="nav-templates-intake"
+                    className={`rail__btn ${activeSection === "templates-intake" ? "active" : ""}`}
+                    onClick={() => goSection("templates-intake")}
+                    title="Plantillas 1-Clic & Solicitudes Intake"
+                  >
+                    <FileSpreadsheet size={19} />
+                  </button>
+
+                  <button
+                    type="button"
+                    id="nav-automations"
+                    className={`rail__btn ${activeSection === "automations" ? "active" : ""}`}
+                    onClick={() => goSection("automations")}
+                    title={`Automatizaciones (${enabledAutomations}/10 activas)`}
+                  >
+                    <Zap size={19} />
+                  </button>
+                </>
+              ) : null}
+            </nav>
+
+            {/* Acción inferior: Copiloto IA + Restaurar */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }}>
+              <button
+                type="button"
+                className="rail__btn"
+                onClick={() => setIsCopilotOpen(true)}
+                title="Abrir Copiloto IA Line Up"
               >
-                {ROLE_MATRIX[currentUser.role].label}
-              </div>
+                <Bot size={19} />
+              </button>
+              <button
+                type="button"
+                className="rail__btn"
+                onClick={resetDemoWorkspace}
+                title="Restaurar datos de demostración"
+                style={{ width: 38, height: 38, opacity: 0.78 }}
+              >
+                <RotateCcw size={15} />
+              </button>
             </div>
           </div>
-        ) : null}
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "0 6px",
-            fontSize: 11,
-            color: "var(--text-3)",
-          }}
-        >
-          <span>COP · GMT-5</span>
-          <button
-            type="button"
-            onClick={resetDemoWorkspace}
-            style={{
-              color: "var(--text-3)",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-              fontSize: 11,
-            }}
-          >
-            <RotateCcw size={11} /> Restaurar
-          </button>
         </div>
-      </div>
-    </aside>
+      </aside>
+
+      {/* DRAWER DESLIZABLE DE ESPACIOS, EVENTOS Y MENÚ MÓVIL */}
+      {mobileOpen ? (
+        <div className="drawer-backdrop" onClick={onCloseMobile}>
+          <aside
+            className="drawer-panel"
+            style={{ width: "min(340px, 100vw)", margin: 10 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="drawer-header">
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 11,
+                    background: "var(--accent)",
+                    color: "var(--accent-ink)",
+                    fontWeight: 800,
+                    fontSize: 12.5,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  LU
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>Line Up Entretenimiento</div>
+                  <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                    {currentUser ? ROLE_MATRIX[currentUser.role].label : "Workspace"}
+                  </div>
+                </div>
+              </div>
+              <button type="button" className="icon-btn" onClick={onCloseMobile}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="drawer-body" style={{ display: "grid", gap: 18 }}>
+              {/* Módulos */}
+              <div style={{ display: "grid", gap: 4 }}>
+                <div className="field-label" style={{ textTransform: "uppercase", letterSpacing: "0.07em" }}>
+                  Módulos de Operación
+                </div>
+                {[
+                  { id: "dashboard" as const, label: "Dashboard Gerencial", hide: currentUser?.role === "proveedor" },
+                  { id: "my-work" as const, label: `Mi Trabajo (${myActionCount})`, hide: currentUser?.role === "proveedor" },
+                  { id: "event-workspace" as const, label: "Espacio de Eventos", hide: currentUser?.role === "proveedor" },
+                  { id: "global-calendar" as const, label: "Calendario Maestro", hide: currentUser?.role === "proveedor" },
+                  { id: "finance-hub" as const, label: "Finanzas COP & Alegra", hide: !permissions.canViewCosts },
+                  { id: "vendors-hub" as const, label: "Proveedores, Artistas y Pagos", hide: false },
+                  { id: "templates-intake" as const, label: "Plantillas & Intake", hide: currentUser?.role === "proveedor" },
+                  { id: "automations" as const, label: `Automatizaciones (${enabledAutomations}/10)`, hide: currentUser?.role === "proveedor" },
+                ]
+                  .filter((i) => !i.hide)
+                  .map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => goSection(item.id)}
+                      className={`btn btn-sm ${
+                        activeSection === item.id ? "btn-primary" : "btn-subtle"
+                      }`}
+                      style={{ justifyContent: "flex-start" }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+              </div>
+
+              {/* Nivel 2: Espacios */}
+              {currentUser?.role !== "proveedor" ? (
+                <div style={{ display: "grid", gap: 6 }}>
+                  <div className="field-label" style={{ textTransform: "uppercase", letterSpacing: "0.07em" }}>
+                    Nivel 2 · Espacios / Áreas
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${selectedSpaceSlug === "all" ? "btn-primary" : "btn-secondary"}`}
+                      onClick={() => setSelectedSpaceSlug("all")}
+                    >
+                      Todas
+                    </button>
+                    {spaces.map((sp) => (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        className={`btn btn-sm ${selectedSpaceSlug === sp.slug ? "btn-primary" : "btn-secondary"}`}
+                        onClick={() => setSelectedSpaceSlug(sp.slug)}
+                      >
+                        <span className="space-dot" style={{ background: sp.color }} />
+                        {sp.shortName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Nivel 4: Eventos */}
+              <div style={{ display: "grid", gap: 6 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span className="field-label" style={{ margin: 0, textTransform: "uppercase", letterSpacing: "0.07em" }}>
+                    Nivel 4 · Eventos ({visibleEvents.length})
+                  </span>
+                  {permissions.canCreateEdit ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        onCloseMobile();
+                        setIsNewEventModalOpen(true);
+                      }}
+                    >
+                      <Plus size={12} /> Nuevo
+                    </button>
+                  ) : null}
+                </div>
+
+                {visibleEvents.map((ev) => {
+                  const pct = computeEventProgress(
+                    tasks.filter((t) => t.eventId === ev.id)
+                  );
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedEventId(ev.id);
+                        setActiveSection(
+                          currentUser?.role === "proveedor"
+                            ? "vendors-hub"
+                            : "event-workspace"
+                        );
+                        onCloseMobile();
+                      }}
+                      className="tt-item"
+                      style={{
+                        textAlign: "left",
+                        border:
+                          activeSection === "event-workspace" && selectedEventId === ev.id
+                            ? "1.5px solid var(--accent)"
+                            : "none",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
+                        <span className="mono">{ev.code}</span>
+                        <span className="mono" style={{ fontWeight: 700 }}>{pct}%</span>
+                      </div>
+                      <div style={{ fontWeight: 600, fontSize: 13, marginTop: 2 }}>
+                        {ev.name}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
+        </div>
+      ) : null}
+    </>
   );
 }

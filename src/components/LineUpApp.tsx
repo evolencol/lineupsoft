@@ -5,7 +5,7 @@ import {
   CalendarDays,
   CheckSquare,
   FolderKanban,
-  LayoutDashboard,
+  LayoutGrid,
   Search,
   Truck,
 } from "lucide-react";
@@ -31,11 +31,11 @@ import {
   ToastContainer,
 } from "./Modals";
 import {
+  AppearanceModal,
   CommandPalette,
-  DynamicIsland,
-  PaneWallpaper,
-  useLiquidGlassPointer,
-} from "./LiquidGlassFX";
+  EchoraGroundBackdrop,
+  LiveTimerPill,
+} from "./EchoraFX";
 
 function WorkspaceShell() {
   const {
@@ -50,11 +50,9 @@ function WorkspaceShell() {
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
-  // Seguimiento de cursor para el glint especular sobre tarjetas .glass
-  useLiquidGlassPointer();
-
-  // Atajo global Cmd+K / Ctrl+K para Paleta de Comando
+  // Atajo global ⌘K / Ctrl+K
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -62,6 +60,7 @@ function WorkspaceShell() {
         setCommandOpen((v) => !v);
       } else if (e.key === "Escape") {
         setCommandOpen(false);
+        setAppearanceOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -71,7 +70,7 @@ function WorkspaceShell() {
   if (!isHydrated) {
     return (
       <>
-        <PaneWallpaper />
+        <EchoraGroundBackdrop />
         <div
           style={{
             position: "relative",
@@ -80,11 +79,11 @@ function WorkspaceShell() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontWeight: 700,
-            color: "var(--text-2)",
+            fontWeight: 600,
+            color: "var(--muted)",
           }}
         >
-          Cargando Line Up Work OS...
+          Cargando Line Up Entretenimiento...
         </div>
       </>
     );
@@ -93,7 +92,7 @@ function WorkspaceShell() {
   if (!currentUser) {
     return (
       <>
-        <PaneWallpaper />
+        <EchoraGroundBackdrop />
         <AuthScreen />
         <ToastContainer />
       </>
@@ -107,133 +106,132 @@ function WorkspaceShell() {
 
   return (
     <>
-      <PaneWallpaper />
+      <EchoraGroundBackdrop />
 
-      <div className="app-shell">
-        {mobileSidebarOpen ? (
-          <div
-            className="sidebar-mobile-backdrop"
-            onClick={() => setMobileSidebarOpen(false)}
+      <div className="app-viewport">
+        <div className="echora-frame">
+          <Sidebar
+            mobileOpen={mobileSidebarOpen}
+            onCloseMobile={() => setMobileSidebarOpen(false)}
           />
-        ) : null}
 
-        <Sidebar
-          mobileOpen={mobileSidebarOpen}
-          onCloseMobile={() => setMobileSidebarOpen(false)}
-        />
+          <div className="main-column">
+            <Topbar
+              onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
+              onOpenCommandPalette={() => setCommandOpen(true)}
+              onOpenAppearance={() => setAppearanceOpen(true)}
+            />
 
-        <DynamicIsland />
-
-        <Topbar
-          onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-        />
-
-        <div className="main-column">
-          <main className="page-content">
-            {activeSection === "dashboard" ? <DashboardView /> : null}
-            {activeSection === "my-work" ? <MyWorkView /> : null}
-            {activeSection === "event-workspace" ? (
-              <EventWorkspaceView />
-            ) : null}
-            {activeSection === "global-calendar" ? (
-              <CalendarView
-                title="Calendario Maestro de Eventos, Entregas y Pagos"
-                events={visibleEvents}
-                tasks={visibleTasks}
-                payments={visiblePayments}
-              />
-            ) : null}
-            {activeSection === "finance-hub" ? (
-              <FinanceBudgetView globalMode />
-            ) : null}
-            {activeSection === "vendors-hub" ? (
-              <VendorsPaymentsView globalMode />
-            ) : null}
-            {activeSection === "templates-intake" ? (
-              <TemplatesAndIntakeView />
-            ) : null}
-            {activeSection === "automations" ? <AutomationsBoardView /> : null}
-          </main>
+            <main className="page-content">
+              {activeSection === "dashboard" ? <DashboardView /> : null}
+              {activeSection === "my-work" ? <MyWorkView /> : null}
+              {activeSection === "event-workspace" ? (
+                <EventWorkspaceView />
+              ) : null}
+              {activeSection === "global-calendar" ? (
+                <CalendarView
+                  title="Calendario Maestro de Eventos, Entregas y Pagos"
+                  events={visibleEvents}
+                  tasks={visibleTasks}
+                  payments={visiblePayments}
+                />
+              ) : null}
+              {activeSection === "finance-hub" ? (
+                <FinanceBudgetView globalMode />
+              ) : null}
+              {activeSection === "vendors-hub" ? (
+                <VendorsPaymentsView globalMode />
+              ) : null}
+              {activeSection === "templates-intake" ? (
+                <TemplatesAndIntakeView />
+              ) : null}
+              {activeSection === "automations" ? <AutomationsBoardView /> : null}
+            </main>
+          </div>
         </div>
+      </div>
 
-        {/* Barra flotante inferior móvil estilo Pane (.mobile-bottom-dock + FAB Búsqueda) */}
-        {currentUser.role !== "proveedor" ? (
-          <div className="mobile-bottom-dock no-print">
-            <nav className="mobile-tabbar glass glass--chrome">
-              <button
-                type="button"
-                className={`mobile-tab-btn ${
-                  activeSection === "dashboard" ? "active" : ""
-                }`}
-                onClick={() => setActiveSection("dashboard")}
-              >
-                <LayoutDashboard size={17} />
-                <span>Inicio</span>
-              </button>
-              <button
-                type="button"
-                className={`mobile-tab-btn ${
-                  activeSection === "my-work" ? "active" : ""
-                }`}
-                onClick={() => setActiveSection("my-work")}
-              >
-                <CheckSquare size={17} />
-                <span>Tareas</span>
-              </button>
-              <button
-                type="button"
-                className={`mobile-tab-btn ${
-                  activeSection === "event-workspace" ? "active" : ""
-                }`}
-                onClick={() => setActiveSection("event-workspace")}
-              >
-                <FolderKanban size={17} />
-                <span>Eventos</span>
-              </button>
-              <button
-                type="button"
-                className={`mobile-tab-btn ${
-                  activeSection === "global-calendar" ? "active" : ""
-                }`}
-                onClick={() => setActiveSection("global-calendar")}
-              >
-                <CalendarDays size={17} />
-                <span>Agenda</span>
-              </button>
-              <button
-                type="button"
-                className={`mobile-tab-btn ${
-                  activeSection === "vendors-hub" ? "active" : ""
-                }`}
-                onClick={() => setActiveSection("vendors-hub")}
-              >
-                <Truck size={17} />
-                <span>Pagos</span>
-              </button>
-            </nav>
-
+      {/* Barra flotante inferior móvil */}
+      {currentUser.role !== "proveedor" ? (
+        <div className="mobile-bottom-dock no-print">
+          <nav className="mobile-tabbar">
             <button
               type="button"
-              className="mobile-search-fab glass glass--chrome"
-              onClick={() => setCommandOpen(true)}
-              aria-label="Buscar rápido"
+              className={`mobile-tab-btn ${
+                activeSection === "dashboard" ? "active" : ""
+              }`}
+              onClick={() => setActiveSection("dashboard")}
             >
-              <Search size={20} />
+              <LayoutGrid size={17} />
+              <span>Inicio</span>
             </button>
-          </div>
-        ) : null}
+            <button
+              type="button"
+              className={`mobile-tab-btn ${
+                activeSection === "my-work" ? "active" : ""
+              }`}
+              onClick={() => setActiveSection("my-work")}
+            >
+              <CheckSquare size={17} />
+              <span>Tareas</span>
+            </button>
+            <button
+              type="button"
+              className={`mobile-tab-btn ${
+                activeSection === "event-workspace" ? "active" : ""
+              }`}
+              onClick={() => setActiveSection("event-workspace")}
+            >
+              <FolderKanban size={17} />
+              <span>Eventos</span>
+            </button>
+            <button
+              type="button"
+              className={`mobile-tab-btn ${
+                activeSection === "global-calendar" ? "active" : ""
+              }`}
+              onClick={() => setActiveSection("global-calendar")}
+            >
+              <CalendarDays size={17} />
+              <span>Agenda</span>
+            </button>
+            <button
+              type="button"
+              className={`mobile-tab-btn ${
+                activeSection === "vendors-hub" ? "active" : ""
+              }`}
+              onClick={() => setActiveSection("vendors-hub")}
+            >
+              <Truck size={17} />
+              <span>Pagos</span>
+            </button>
+          </nav>
 
-        <TaskDetailDrawer />
-        <NewEventModal />
-        <IntakeModal />
-        <AICopilotDrawer />
-        <CommandPalette
-          open={commandOpen}
-          onClose={() => setCommandOpen(false)}
-        />
-        <ToastContainer />
-      </div>
+          <button
+            type="button"
+            className="mobile-search-fab"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Buscar rápido"
+          >
+            <Search size={19} />
+          </button>
+        </div>
+      ) : null}
+
+      <LiveTimerPill />
+      <TaskDetailDrawer />
+      <NewEventModal />
+      <IntakeModal />
+      <AICopilotDrawer />
+      <AppearanceModal
+        open={appearanceOpen}
+        onClose={() => setAppearanceOpen(false)}
+      />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+      />
+      <ToastContainer />
     </>
   );
 }

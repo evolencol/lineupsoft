@@ -9,7 +9,6 @@ import {
   Lock,
   Mail,
   Moon,
-  Palette,
   ShieldCheck,
   Sun,
   UserPlus,
@@ -17,7 +16,6 @@ import {
 import { useLineUp } from "@/context/LineUpContext";
 import { AppRole, ROLE_MATRIX, SpaceSlug } from "@/types/lineup";
 import { createClient } from "@/lib/supabase/client";
-import { WallPreset } from "./LiquidGlassFX";
 
 export function AuthScreen() {
   const {
@@ -27,9 +25,9 @@ export function AuthScreen() {
     registerAccount,
     loginAsDemoUser,
     theme,
-    toggleTheme,
-    wall,
-    setWall,
+    setThemeMode,
+    palette,
+    setPalette,
     supabaseReady,
   } = useLineUp();
 
@@ -103,7 +101,7 @@ export function AuthScreen() {
         return;
       }
     } else {
-      await new Promise((r) => setTimeout(r, 350));
+      await new Promise((r) => setTimeout(r, 300));
       setLoading(false);
     }
     setFeedback({
@@ -125,149 +123,174 @@ export function AuthScreen() {
     .filter(Boolean);
 
   return (
-    <div className="auth-layout">
-      {/* Tarjeta izquierda Liquid Glass */}
-      <section className="auth-showcase glass">
-        <div>
+    <div className="auth-viewport">
+      <div className="auth-frame">
+        {/* Panel Izquierdo Editorial Echora */}
+        <section className="auth-showcase">
+          <div>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                marginBottom: 28,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 14,
+                    background: "var(--accent)",
+                    color: "var(--accent-ink)",
+                    fontWeight: 700,
+                    fontSize: 14,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  LU
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: "-0.015em" }}>
+                    Line Up Entretenimiento S.A.S.
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                    Estudio Operativo de Eventos & Pagos
+                  </div>
+                </div>
+              </div>
+
+              <div className="thm-switch">
+                <button
+                  type="button"
+                  className={`thm-opt ${theme === "light" ? "active" : ""}`}
+                  onClick={(e) =>
+                    setThemeMode("light", { x: e.clientX, y: e.clientY })
+                  }
+                >
+                  <Sun size={12} /> Claro
+                </button>
+                <button
+                  type="button"
+                  className={`thm-opt ${theme === "dark" ? "active" : ""}`}
+                  onClick={(e) =>
+                    setThemeMode("dark", { x: e.clientX, y: e.clientY })
+                  }
+                >
+                  <Moon size={12} /> Oscuro
+                </button>
+              </div>
+            </div>
+
+            <h1
+              style={{
+                fontSize: "clamp(28px, 3vw, 40px)",
+                fontWeight: 600,
+                lineHeight: 1.08,
+                letterSpacing: "-0.028em",
+                marginBottom: 14,
+              }}
+            >
+              Claridad serena para producir cada evento de inicio a cierre financiero.
+            </h1>
+            <p
+              style={{
+                fontSize: 14.5,
+                color: "var(--ink-2)",
+                lineHeight: 1.55,
+                marginBottom: 22,
+              }}
+            >
+              Un espacio colaborativo hecho a medida para Dirección, Producción, Contabilidad,
+              Comercial y Mercadeo — con tableros, presupuestos en COP y control automático de
+              documentos de pago.
+            </p>
+
+            <div style={{ display: "grid", gap: 10 }}>
+              {[
+                "Jerarquía completa de 7 niveles con código consecutivo EVT-2026-NNN.",
+                "Vistas Lista, Kanban, Hoja tipo Excel, Calendario y Cronograma Gantt.",
+                "Validación obligatoria de los 5 soportes (RUT, Bancaria, Factura, Contrato y PILA).",
+                "Control de sobrecostos por Gerencia, exportación Alegra y Copiloto IA.",
+              ].map((line, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 9,
+                    fontSize: 13.5,
+                    color: "var(--ink-2)",
+                  }}
+                >
+                  <CheckCircle2
+                    size={16}
+                    style={{ color: "var(--good)", flexShrink: 0, marginTop: 2 }}
+                  />
+                  <span>{line}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
               gap: 10,
-              marginBottom: 28,
+              paddingTop: 16,
+              borderTop: "1px solid var(--line)",
+              fontSize: 12,
+              color: "var(--muted)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <div className="brand-logo" style={{ width: 42, height: 42, fontSize: 15 }}>
-                LU
-              </div>
-              <div>
-                <div
-                  style={{
-                    fontWeight: 800,
-                    fontSize: 16,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  LINE UP ENTRETENIMIENTO S.A.S.
-                </div>
-                <div style={{ fontSize: 12, color: "var(--text-3)" }}>
-                  Work OS · Gestión Colaborativa de Eventos & Pagos
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => {
-                  const order: WallPreset[] = ["ash", "aurora", "tide", "ember"];
-                  const next = order[(order.indexOf(wall) + 1) % order.length];
-                  setWall(next);
-                }}
-                title="Cambiar atmósfera de fondo"
-              >
-                <Palette size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="icon-btn"
-                id="auth-theme-toggle"
-                title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
-              >
-                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-              </button>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ShieldCheck size={15} style={{ color: "var(--good)" }} />
+              Ley 1581 Habeas Data · COP · GMT-5
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+              {(["slate", "tide", "harbour", "fern", "ember"] as const).map((p) => {
+                const col =
+                  p === "slate"
+                    ? "#1f3a4a"
+                    : p === "tide"
+                    ? "#0c8276"
+                    : p === "harbour"
+                    ? "#2a62b6"
+                    : p === "fern"
+                    ? "#2c7a45"
+                    : "#b04a22";
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPalette(p)}
+                    title={`Paleta ${p}`}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: 99,
+                      background: col,
+                      outline: palette === p ? "2px solid var(--ink)" : "none",
+                      outlineOffset: 2,
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
+        </section>
 
-          <h1
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(28px, 3vw, 40px)",
-              fontWeight: 750,
-              lineHeight: 1.08,
-              letterSpacing: "-0.03em",
-              marginBottom: 14,
-            }}
-          >
-            Cada evento, presupuesto, proveedor y soporte en un solo espacio cristalino.
-          </h1>
-          <p
-            style={{
-              fontSize: 14.5,
-              color: "var(--text-2)",
-              maxWidth: 540,
-              lineHeight: 1.55,
-              marginBottom: 24,
-            }}
-          >
-            Diseñado para Dirección, Producción, Contabilidad, Comercial y Mercadeo de Line Up
-            Entretenimiento — combinando agilidad tipo Monday/ClickUp, control financiero en COP y
-            validación tributaria automática.
-          </p>
-
-          <div style={{ display: "grid", gap: 11, maxWidth: 540 }}>
-            {[
-              "Jerarquía completa de 7 niveles y código automático EVT-2026-NNN.",
-              "Vistas Lista, Tablero Kanban Drag & Drop, Hoja Excel, Calendario y Gantt.",
-              "Bloqueo obligatorio de pagos sin los 5 soportes (RUT, Bancaria, Factura, Contrato y PILA).",
-              "Control de sobrecostos por Gerencia, Cronómetro en Dynamic Island y Copiloto IA.",
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 10,
-                  fontSize: 13.5,
-                  color: "var(--text-2)",
-                }}
-              >
-                <CheckCircle2
-                  size={17}
-                  style={{ color: "var(--green)", flexShrink: 0, marginTop: 2 }}
-                />
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
-            paddingTop: 16,
-            borderTop: "1px solid var(--sep)",
-            fontSize: 12,
-            color: "var(--text-3)",
-          }}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <ShieldCheck size={15} style={{ color: "var(--green)" }} />
-            Ley 1581 Habeas Data · GMT-5 Colombia · COP
-          </span>
-          <span>
-            {supabaseReady
-              ? "Supabase Auth Conectado"
-              : "Liquid Glass Preview · Supabase SQL Listo"}
-          </span>
-        </div>
-      </section>
-
-      {/* Tarjeta derecha Formulario Glass */}
-      <section className="auth-form-side">
-        <div className="auth-card glass glass--thick">
-          <div
-            className="seg"
-            style={{ width: "100%", marginBottom: 20 }}
-          >
+        {/* Panel Derecho: Formulario de Autenticación */}
+        <section className="auth-card">
+          <div className="seg" style={{ width: "100%", marginBottom: 20 }}>
             <button
               type="button"
               id="tab-auth-login"
@@ -276,8 +299,9 @@ export function AuthScreen() {
                 setFeedback(null);
               }}
               className={`seg-btn ${mode === "login" ? "active" : ""}`}
+              style={{ flex: 1 }}
             >
-              <Lock size={12} style={{ marginRight: 5 }} /> Iniciar sesión
+              <Lock size={12} style={{ marginRight: 4 }} /> Ingresar
             </button>
             <button
               type="button"
@@ -287,8 +311,9 @@ export function AuthScreen() {
                 setFeedback(null);
               }}
               className={`seg-btn ${mode === "register" ? "active" : ""}`}
+              style={{ flex: 1 }}
             >
-              <UserPlus size={12} style={{ marginRight: 5 }} /> Crear cuenta
+              <UserPlus size={12} style={{ marginRight: 4 }} /> Crear cuenta
             </button>
             <button
               type="button"
@@ -298,8 +323,9 @@ export function AuthScreen() {
                 setFeedback(null);
               }}
               className={`seg-btn ${mode === "recover" ? "active" : ""}`}
+              style={{ flex: 1 }}
             >
-              <KeyRound size={12} style={{ marginRight: 5 }} /> Recuperar
+              <KeyRound size={12} style={{ marginRight: 4 }} /> Recuperar
             </button>
           </div>
 
@@ -307,16 +333,13 @@ export function AuthScreen() {
             <div
               style={{
                 padding: "10px 13px",
-                borderRadius: "var(--r-sm)",
+                borderRadius: 12,
                 marginBottom: 14,
                 fontSize: 12.5,
-                fontWeight: 550,
+                fontWeight: 600,
                 background:
-                  feedback.type === "error"
-                    ? "var(--danger-soft)"
-                    : "var(--green-soft)",
-                color:
-                  feedback.type === "error" ? "var(--danger)" : "var(--green)",
+                  feedback.type === "error" ? "var(--bad-soft)" : "var(--good-soft)",
+                color: feedback.type === "error" ? "var(--bad)" : "var(--good)",
               }}
             >
               {feedback.message}
@@ -327,7 +350,7 @@ export function AuthScreen() {
             <form onSubmit={handleLoginSubmit} style={{ display: "grid", gap: 13 }}>
               <div>
                 <label className="field-label" htmlFor="login-email">
-                  Correo electrónico corporativo
+                  Correo corporativo
                 </label>
                 <div style={{ position: "relative" }}>
                   <Mail
@@ -337,7 +360,7 @@ export function AuthScreen() {
                       left: 12,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "var(--text-3)",
+                      color: "var(--muted)",
                     }}
                   />
                   <input
@@ -348,7 +371,6 @@ export function AuthScreen() {
                     style={{ paddingLeft: 36 }}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nombre@lineupentertainment.co"
                   />
                 </div>
               </div>
@@ -366,7 +388,6 @@ export function AuthScreen() {
                     style={{ paddingRight: 38 }}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
                   />
                   <button
                     type="button"
@@ -377,7 +398,7 @@ export function AuthScreen() {
                       right: 11,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "var(--text-3)",
+                      color: "var(--muted)",
                     }}
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -392,7 +413,7 @@ export function AuthScreen() {
                 className="btn btn-primary"
                 style={{ width: "100%", height: 42, marginTop: 4 }}
               >
-                {loading ? "Verificando credenciales..." : "Ingresar al Workspace Line Up"}
+                {loading ? "Verificando..." : "Entrar al Workspace Line Up"}
               </button>
             </form>
           ) : null}
@@ -401,7 +422,7 @@ export function AuthScreen() {
             <form onSubmit={handleRegisterSubmit} style={{ display: "grid", gap: 11 }}>
               <div>
                 <label className="field-label" htmlFor="reg-fullname">
-                  Nombre y apellido
+                  Nombre completo
                 </label>
                 <input
                   id="reg-fullname"
@@ -426,7 +447,6 @@ export function AuthScreen() {
                     className="input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="usuario@lineup.co"
                   />
                 </div>
                 <div>
@@ -448,7 +468,7 @@ export function AuthScreen() {
               <div className="modal-grid-2">
                 <div>
                   <label className="field-label" htmlFor="reg-department">
-                    Área / Espacio
+                    Área
                   </label>
                   <select
                     id="reg-department"
@@ -484,7 +504,7 @@ export function AuthScreen() {
 
               <div>
                 <label className="field-label" htmlFor="reg-job">
-                  Cargo en Line Up
+                  Cargo
                 </label>
                 <input
                   id="reg-job"
@@ -502,7 +522,7 @@ export function AuthScreen() {
                   alignItems: "flex-start",
                   gap: 8,
                   fontSize: 12,
-                  color: "var(--text-2)",
+                  color: "var(--ink-2)",
                   cursor: "pointer",
                 }}
               >
@@ -513,8 +533,8 @@ export function AuthScreen() {
                   style={{ marginTop: 3 }}
                 />
                 <span>
-                  Autorizo el tratamiento de datos personales conforme a la Ley 1581 de 2012
-                  (Habeas Data Colombia) para uso interno de Line Up Entretenimiento S.A.S.
+                  Autorizo el tratamiento de datos conforme a la Ley 1581 de 2012 (Habeas Data
+                  Colombia).
                 </span>
               </label>
 
@@ -532,22 +552,16 @@ export function AuthScreen() {
 
           {mode === "recover" ? (
             <form onSubmit={handleRecoverSubmit} style={{ display: "grid", gap: 12 }}>
-              <p style={{ fontSize: 13, color: "var(--text-2)" }}>
-                Ingresa tu correo registrado para recibir el enlace seguro de recuperación.
+              <p style={{ fontSize: 13, color: "var(--ink-2)" }}>
+                Te enviaremos un enlace de restablecimiento a tu correo registrado.
               </p>
-              <div>
-                <label className="field-label" htmlFor="recover-email">
-                  Correo corporativo
-                </label>
-                <input
-                  id="recover-email"
-                  type="email"
-                  required
-                  className="input"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
+              <input
+                type="email"
+                required
+                className="input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -559,13 +573,8 @@ export function AuthScreen() {
             </form>
           ) : null}
 
-          <div
-            style={{
-              marginTop: 22,
-              paddingTop: 18,
-              borderTop: "1px solid var(--sep)",
-            }}
-          >
+          {/* Acceso rápido por Rol (Matriz 2.2) */}
+          <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
             <div
               style={{
                 display: "flex",
@@ -580,13 +589,13 @@ export function AuthScreen() {
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
-                  color: "var(--text-3)",
+                  color: "var(--muted)",
                 }}
               >
                 Acceso rápido por Rol (Matriz 2.2)
               </span>
-              <span className="pill pill-blue" style={{ fontSize: 10.5 }}>
-                1 clic
+              <span className="pill pill-brand" style={{ fontSize: 10.5 }}>
+                {supabaseReady ? "Supabase" : "1 clic"}
               </span>
             </div>
 
@@ -603,11 +612,7 @@ export function AuthScreen() {
                   >
                     <span
                       className="avatar"
-                      style={{
-                        background: u.avatarColor,
-                        width: 29,
-                        height: 29,
-                      }}
+                      style={{ background: u.avatarColor, width: 30, height: 30 }}
                     >
                       {u.initials}
                     </span>
@@ -617,7 +622,7 @@ export function AuthScreen() {
                           display: "block",
                           fontSize: 12.5,
                           fontWeight: 700,
-                          color: "var(--text)",
+                          color: "var(--ink)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -629,7 +634,7 @@ export function AuthScreen() {
                         style={{
                           display: "block",
                           fontSize: 11,
-                          color: "var(--text-3)",
+                          color: "var(--muted)",
                           whiteSpace: "nowrap",
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -643,8 +648,8 @@ export function AuthScreen() {
               })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

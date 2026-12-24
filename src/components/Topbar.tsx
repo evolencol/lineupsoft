@@ -3,185 +3,191 @@
 import React, { useState } from "react";
 import {
   Bell,
-  Bot,
+  Download,
+  FolderKanban,
+  LayoutGrid,
   LogOut,
   Menu,
   Moon,
-  Palette,
   Plus,
   Search,
+  Settings2,
   Shield,
   Sun,
+  Truck,
+  Wallet,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { ROLE_MATRIX } from "@/types/lineup";
-import { WallPreset } from "./LiquidGlassFX";
-
-const WALL_LABELS: Record<WallPreset, string> = {
-  ash: "Ash",
-  aurora: "Aurora",
-  tide: "Tide",
-  ember: "Ember",
-};
+import { computeEventProgress, downloadCsvFile } from "@/lib/formatters";
 
 export function Topbar({
   onToggleMobileSidebar,
   onOpenCommandPalette,
+  onOpenAppearance,
 }: {
   onToggleMobileSidebar: () => void;
   onOpenCommandPalette: () => void;
+  onOpenAppearance: () => void;
 }) {
   const {
     currentUser,
     users,
     permissions,
     theme,
-    toggleTheme,
-    wall,
-    setWall,
-    globalSearch,
-    setGlobalSearch,
+    setThemeMode,
+    visibleEvents,
+    visibleTasks,
+    expenses,
     notifications,
     markAllNotificationsRead,
+    activeSection,
+    setActiveSection,
+    setSelectedEventId,
+    setSelectedTaskId,
     setIsNewEventModalOpen,
-    setIsCopilotOpen,
     loginAsDemoUser,
     logout,
-    setSelectedEventId,
-    setActiveSection,
-    setSelectedTaskId,
+    pushToast,
   } = useLineUp();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
-  const [wallMenuOpen, setWallMenuOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  const handleQuickExportCsv = () => {
+    if (!permissions.canExport) {
+      pushToast({
+        type: "error",
+        title: "Exportación restringida",
+        detail: "Tu rol no tiene habilitado el permiso de exportación (Matriz 2.2).",
+      });
+      return;
+    }
+    const headers = [
+      "Codigo",
+      "Evento",
+      "Cliente",
+      "Estado",
+      "Avance %",
+      "Fecha Fin",
+      ...(permissions.canViewCosts ? ["Presupuesto COP", "Gasto Real COP"] : []),
+    ];
+    const rows = visibleEvents.map((ev) => {
+      const pct = computeEventProgress(
+        visibleTasks.filter((t) => t.eventId === ev.id)
+      );
+      const spent = expenses
+        .filter((x) => x.eventId === ev.id && x.approvalStatus !== "Rechazado")
+        .reduce((a, b) => a + b.amountCop, 0);
+      return [
+        ev.code,
+        ev.name,
+        ev.clientName,
+        ev.status,
+        pct,
+        ev.endDate,
+        ...(permissions.canViewCosts ? [ev.approvedBudgetCop, spent] : []),
+      ];
+    });
+    downloadCsvFile("LineUp_Eventos_Resumen.csv", headers, rows);
+    pushToast({
+      type: "success",
+      title: "Datos exportados (.csv)",
+      detail: "Compatible con Excel y Alegra ERP.",
+    });
+  };
+
   return (
-    <div className="topbar-floating no-print">
-      <button
-        type="button"
-        className="icon-btn glass glass--chrome mobile-menu-toggle"
-        onClick={onToggleMobileSidebar}
-        aria-label="Abrir menú"
-      >
-        <Menu size={17} />
-      </button>
-
-      {/* Píldora flotante estilo Pane (.toolbar__tools.glass.glass--chrome) */}
-      <div className="toolbar-pill glass glass--chrome">
-        <div className="search-pill">
-          <Search size={15} style={{ color: "var(--text-3)", flexShrink: 0 }} />
-          <input
-            id="global-search-input"
-            type="text"
-            value={globalSearch}
-            onChange={(e) => setGlobalSearch(e.target.value)}
-            placeholder="Buscar evento o tarea..."
-          />
-          <button
-            type="button"
-            className="kbd-chip"
-            onClick={onOpenCommandPalette}
-            title="Abrir Paleta de Comando (⌘K)"
-          >
-            ⌘K
-          </button>
-        </div>
-
-        {permissions.canCreateEdit ? (
-          <button
-            type="button"
-            id="topbar-new-event-btn"
-            className="icon-btn"
-            onClick={() => setIsNewEventModalOpen(true)}
-            title="Crear Nuevo Evento"
-          >
-            <Plus size={17} />
-          </button>
-        ) : null}
-
+    <header className="echora-top no-print">
+      {/* Izquierda: Menú móvil + Pestañas editoriales subrayadas estilo Echora */}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
         <button
           type="button"
-          id="topbar-copilot-btn"
           className="icon-btn"
-          onClick={() => setIsCopilotOpen(true)}
-          title="Copiloto IA Line Up"
-          style={{ color: "var(--accent-ink)" }}
+          onClick={onToggleMobileSidebar}
+          aria-label="Abrir espacios y eventos"
+          title="Espacios, Departamentos y Lista de Eventos"
         >
-          <Bot size={17} />
+          <Menu size={17} />
         </button>
 
-        {/* Selector de Fondo / Wallpaper */}
-        <div style={{ position: "relative" }}>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => {
-              setWallMenuOpen((v) => !v);
-              setNotifOpen(false);
-              setRoleMenuOpen(false);
-            }}
-            title={`Atmósfera visual: ${WALL_LABELS[wall]}`}
-          >
-            <Palette size={16} />
-          </button>
-
-          {wallMenuOpen ? (
-            <div
-              className="glass glass--thick"
-              style={{
-                position: "absolute",
-                right: 0,
-                top: 50,
-                width: 175,
-                padding: 8,
-                borderRadius: 18,
-                zIndex: 55,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  color: "var(--text-3)",
-                  padding: "4px 8px 6px",
-                  textTransform: "uppercase",
-                }}
+        <nav className="top-nav-links" aria-label="Secciones principales">
+          {currentUser?.role !== "proveedor" ? (
+            <>
+              <button
+                type="button"
+                className={`pnav-btn ${activeSection === "dashboard" ? "active" : ""}`}
+                onClick={() => setActiveSection("dashboard")}
               >
-                Fondo Glass
-              </div>
-              {(["ash", "aurora", "tide", "ember"] as WallPreset[]).map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => {
-                    setWall(w);
-                    setWallMenuOpen(false);
-                  }}
-                  className={`nav-item ${wall === w ? "active" : ""}`}
-                  style={{ padding: "6px 10px", fontSize: 12.5 }}
-                >
-                  <span>{WALL_LABELS[w]}</span>
-                </button>
-              ))}
-            </div>
+                <LayoutGrid size={15} /> Dashboard
+              </button>
+              <button
+                type="button"
+                className={`pnav-btn ${activeSection === "event-workspace" ? "active" : ""}`}
+                onClick={() => setActiveSection("event-workspace")}
+              >
+                <FolderKanban size={15} /> Eventos & Flujos
+              </button>
+            </>
           ) : null}
-        </div>
 
-        {/* Toggle Tema Claro / Oscuro */}
+          {permissions.canViewCosts ? (
+            <button
+              type="button"
+              className={`pnav-btn ${activeSection === "finance-hub" ? "active" : ""}`}
+              onClick={() => setActiveSection("finance-hub")}
+            >
+              <Wallet size={15} /> Finanzas
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className={`pnav-btn ${activeSection === "vendors-hub" ? "active" : ""}`}
+            onClick={() => setActiveSection("vendors-hub")}
+          >
+            <Truck size={15} /> Proveedores & Pagos
+          </button>
+        </nav>
+      </div>
+
+      {/* Derecha: Buscar, Switch Light/Dark, Notificaciones, Apariencia, Export CSV, + Nuevo Evento, Usuario */}
+      <div className="top-right-tools">
         <button
           type="button"
-          id="topbar-theme-btn"
           className="icon-btn"
-          onClick={toggleTheme}
-          title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+          onClick={onOpenCommandPalette}
+          title="Buscar rápido (⌘K)"
+          aria-label="Buscar"
         >
-          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          <Search size={16} />
         </button>
 
-        {/* Notificaciones con indicador rojo */}
+        {/* Interruptor Light / Dark con View Transitions circular */}
+        <div className="thm-switch hide-mobile" role="group" aria-label="Tema">
+          <button
+            type="button"
+            className={`thm-opt ${theme === "light" ? "active" : ""}`}
+            onClick={(e) =>
+              setThemeMode("light", { x: e.clientX, y: e.clientY })
+            }
+          >
+            <Sun size={13} /> Claro
+          </button>
+          <button
+            type="button"
+            className={`thm-opt ${theme === "dark" ? "active" : ""}`}
+            onClick={(e) =>
+              setThemeMode("dark", { x: e.clientX, y: e.clientY })
+            }
+          >
+            <Moon size={13} /> Oscuro
+          </button>
+        </div>
+
+        {/* Notificaciones */}
         <div style={{ position: "relative" }}>
           <button
             type="button"
@@ -190,22 +196,20 @@ export function Topbar({
             onClick={() => {
               setNotifOpen((v) => !v);
               setRoleMenuOpen(false);
-              setWallMenuOpen(false);
             }}
-            title="Centro de notificaciones"
+            title="Notificaciones"
           >
             <Bell size={16} />
             {unreadCount > 0 ? (
               <span
                 style={{
                   position: "absolute",
-                  top: 6,
+                  top: 7,
                   right: 7,
-                  width: 9,
-                  height: 9,
+                  width: 8,
+                  height: 8,
                   borderRadius: 99,
-                  background: "var(--danger)",
-                  boxShadow: "0 0 0 2px var(--av-ring)",
+                  background: "var(--bad)",
                 }}
               />
             ) : null}
@@ -213,44 +217,39 @@ export function Topbar({
 
           {notifOpen ? (
             <div
-              className="glass glass--thick"
+              className="card"
               style={{
                 position: "absolute",
                 right: 0,
-                top: 52,
-                width: 360,
+                top: 46,
+                width: "min(360px, calc(100vw - 24px))",
                 maxHeight: 420,
                 overflowY: "auto",
-                borderRadius: 22,
+                boxShadow: "var(--shadow-lg)",
                 zIndex: 55,
               }}
             >
               <div
                 style={{
                   padding: "13px 16px",
-                  borderBottom: "1px solid var(--sep)",
+                  borderBottom: "1px solid var(--line)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                 }}
               >
-                <span style={{ fontWeight: 750, fontSize: 13 }}>
-                  Notificaciones ({unreadCount} nuevas)
+                <span style={{ fontWeight: 700, fontSize: 13.5 }}>
+                  Notificaciones ({unreadCount})
                 </span>
                 <button
                   type="button"
                   onClick={markAllNotificationsRead}
-                  style={{
-                    fontSize: 11.5,
-                    color: "var(--accent-ink)",
-                    fontWeight: 650,
-                  }}
+                  style={{ fontSize: 12, color: "var(--accent)", fontWeight: 600 }}
                 >
                   Marcar leídas
                 </button>
               </div>
-
-              {notifications.slice(0, 12).map((n) => (
+              {notifications.slice(0, 10).map((n) => (
                 <div
                   key={n.id}
                   onClick={() => {
@@ -258,43 +257,80 @@ export function Topbar({
                       setSelectedEventId(n.eventId);
                       setActiveSection("event-workspace");
                     }
-                    if (n.taskId) {
-                      setSelectedTaskId(n.taskId);
-                    }
+                    if (n.taskId) setSelectedTaskId(n.taskId);
                     setNotifOpen(false);
                   }}
                   style={{
                     padding: "11px 15px",
-                    borderBottom: "1px solid var(--sep)",
-                    background: n.read ? "transparent" : "var(--blue-soft)",
+                    borderBottom: "1px solid var(--line)",
+                    background: n.read ? "transparent" : "var(--panel)",
                     cursor: "pointer",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 8,
-                      marginBottom: 3,
-                    }}
-                  >
-                    <span style={{ fontWeight: 700, fontSize: 12.5 }}>
-                      {n.title}
-                    </span>
-                    <span
-                      style={{ fontSize: 11, color: "var(--text-3)", flexShrink: 0 }}
-                    >
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                    <strong style={{ fontSize: 12.5 }}>{n.title}</strong>
+                    <span style={{ fontSize: 11, color: "var(--muted)", flexShrink: 0 }}>
                       {n.createdAt}
                     </span>
                   </div>
-                  <p style={{ fontSize: 12, color: "var(--text-2)" }}>{n.body}</p>
+                  <p style={{ fontSize: 12, color: "var(--ink-2)", marginTop: 2 }}>
+                    {n.body}
+                  </p>
                 </div>
               ))}
             </div>
           ) : null}
         </div>
 
-        {/* Avatar de Usuario & Cambiador de Rol */}
+        {/* Botón Apariencia Echora */}
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onOpenAppearance}
+          title="Personalizar apariencia (Paletas, Fondos, Cristal)"
+        >
+          <Settings2 size={16} />
+        </button>
+
+        {/* Exportar CSV estilo Echora */}
+        {permissions.canExport ? (
+          <button
+            type="button"
+            className="btn btn-secondary hide-mobile"
+            onClick={handleQuickExportCsv}
+          >
+            <Download size={14} />
+            <span>Exportar</span>
+            <span
+              className="mono"
+              style={{
+                background: "var(--accent)",
+                color: "var(--accent-ink)",
+                fontSize: 10,
+                fontWeight: 700,
+                padding: "2px 6px",
+                borderRadius: 6,
+              }}
+            >
+              .csv
+            </span>
+          </button>
+        ) : null}
+
+        {/* CTA Principal estilo Echora (+ Nuevo evento) */}
+        {permissions.canCreateEdit ? (
+          <button
+            type="button"
+            id="topbar-new-event-btn"
+            className="btn btn-primary"
+            onClick={() => setIsNewEventModalOpen(true)}
+          >
+            <Plus size={15} />
+            <span className="hide-mobile">Nuevo evento</span>
+          </button>
+        ) : null}
+
+        {/* Avatar & Selector de Rol */}
         {currentUser ? (
           <div style={{ position: "relative" }}>
             <button
@@ -303,75 +339,54 @@ export function Topbar({
               onClick={() => {
                 setRoleMenuOpen((v) => !v);
                 setNotifOpen(false);
-                setWallMenuOpen(false);
               }}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 7,
-                padding: "3px 10px 3px 4px",
+                gap: 6,
+                padding: 3,
                 borderRadius: 999,
-                background: "var(--fill)",
+                background: "var(--card)",
+                boxShadow: "inset 0 0 0 1px var(--line)",
               }}
-              title="Cambiar de Rol o Cerrar Sesión"
+              title={`${currentUser.fullName} · Cambiar rol`}
             >
               <span
                 className="avatar"
-                style={{
-                  background: currentUser.avatarColor,
-                  width: 32,
-                  height: 32,
-                }}
+                style={{ background: currentUser.avatarColor, width: 32, height: 32 }}
               >
                 {currentUser.initials}
-              </span>
-              <span
-                className="mobile-user-name"
-                style={{
-                  fontSize: 12,
-                  fontWeight: 650,
-                  color: "var(--text)",
-                }}
-              >
-                {currentUser.fullName.split(" ")[0]}
               </span>
             </button>
 
             {roleMenuOpen ? (
               <div
-                className="glass glass--thick"
+                className="card"
                 style={{
                   position: "absolute",
                   right: 0,
-                  top: 52,
-                  width: 315,
-                  borderRadius: 22,
-                  zIndex: 55,
+                  top: 46,
+                  width: 305,
                   padding: 14,
+                  boxShadow: "var(--shadow-lg)",
+                  zIndex: 55,
                 }}
               >
                 <div
                   style={{
                     paddingBottom: 10,
                     marginBottom: 10,
-                    borderBottom: "1px solid var(--sep)",
+                    borderBottom: "1px solid var(--line)",
                   }}
                 >
-                  <div style={{ fontWeight: 750, fontSize: 13.5 }}>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>
                     {currentUser.fullName}
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
                     {currentUser.email}
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: 5,
-                      marginTop: 7,
-                    }}
-                  >
-                    <span className="pill pill-blue">
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 7 }}>
+                    <span className="pill pill-brand">
                       <Shield size={11} /> {permissions.label}
                     </span>
                     <span
@@ -385,18 +400,13 @@ export function Topbar({
                 </div>
 
                 <div
-                  style={{
-                    fontSize: 10.5,
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    color: "var(--text-3)",
-                    marginBottom: 6,
-                  }}
+                  className="field-label"
+                  style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
                 >
-                  Cambiar Rol (Matriz 2.2)
+                  Simular Rol (Matriz 2.2)
                 </div>
 
-                <div style={{ display: "grid", gap: 3, marginBottom: 10 }}>
+                <div style={{ display: "grid", gap: 4, marginBottom: 10 }}>
                   {users.map((u) => (
                     <button
                       key={u.id}
@@ -405,12 +415,14 @@ export function Topbar({
                         loginAsDemoUser(u.id);
                         setRoleMenuOpen(false);
                       }}
-                      className={`nav-item ${u.id === currentUser.id ? "active" : ""}`}
-                      style={{ padding: "6px 10px", fontSize: 12 }}
+                      className={`btn btn-sm ${
+                        u.id === currentUser.id ? "btn-primary" : "btn-subtle"
+                      }`}
+                      style={{ justifyContent: "space-between" }}
                     >
-                      <span style={{ fontWeight: 650 }}>{u.fullName}</span>
-                      <span style={{ fontSize: 10.5, color: "var(--text-3)" }}>
-                        {ROLE_MATRIX[u.role].label}
+                      <span>{u.fullName}</span>
+                      <span style={{ fontSize: 10.5, opacity: 0.78 }}>
+                        {ROLE_MATRIX[u.role].label.split(" ")[0]}
                       </span>
                     </button>
                   ))}
@@ -433,6 +445,6 @@ export function Topbar({
           </div>
         ) : null}
       </div>
-    </div>
+    </header>
   );
 }
