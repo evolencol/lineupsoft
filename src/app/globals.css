@@ -5,9 +5,9 @@
    ============================================================================ */
 
 :root {
-  --font: var(--font-urbanist), "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-urbanist), "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono-stack: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font: var(--font-urbanist, "Urbanist"), "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-urbanist, "Urbanist"), "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono-stack: var(--font-mono, "JetBrains Mono"), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Escala tipográfica Echora */
   --fs-2xs: 11px;
@@ -279,7 +279,10 @@ body {
   overflow-x: clip;
   background: var(--ground);
   color: var(--ink);
-  font: 500 var(--fs-base)/1.45 var(--font);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s var(--ease), color 0.2s var(--ease);

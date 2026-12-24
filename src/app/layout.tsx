@@ -6,12 +6,14 @@ const urbanist = Urbanist({
   variable: "--font-urbanist",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   weight: ["500", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -28,6 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      className={`${urbanist.variable} ${jetbrainsMono.variable}`}
       data-theme="light"
       data-palette="slate"
       data-ground="seafoam"
@@ -35,7 +38,7 @@ export default function RootLayout({
       data-motion="full"
       suppressHydrationWarning
     >
-      <body className={`${urbanist.variable} ${jetbrainsMono.variable}`}>
+      <body className={urbanist.className}>
         {children}
       </body>
     </html>
