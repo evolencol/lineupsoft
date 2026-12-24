@@ -1,13 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
-import { AlertCircle, CheckCircle2, Clock, GanttChart, Play, ShieldAlert } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  GanttChart,
+  List,
+  Play,
+  ShieldAlert,
+} from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { formatCop, formatDateShort, getTaskSla } from "@/lib/formatters";
 import { TASK_STATUSES, TaskItem, TaskStatus } from "@/types/lineup";
 import { TaskTimelineDiagram, TimelineGroup } from "./timeline/TaskTimelineDiagram";
 
-type MyWorkTab = "pending" | "timeline" | "overdue" | "upcoming" | "completed" | "approvals";
+type MyWorkFilter = "active" | "all" | "overdue" | "upcoming" | "completed" | "approvals";
 
 export function MyWorkView() {
   const {
@@ -30,20 +38,44 @@ export function MyWorkView() {
     setActiveEventTab,
   } = useLineUp();
 
-  const [tab, setTab] = useState<MyWorkTab>("pending");
+  // Arranca siempre en Activas con la Línea de tiempo dinámica como vista principal
+  const [filter, setFilter] = useState<MyWorkFilter>("active");
+  const [displayMode, setDisplayMode] = useState<"timeline" | "list">("timeline");
+
+  const myTasks = useMemo(
+    () =>
+      currentUser
+        ? visibleTasks.filter((t) => t.assigneeIds.includes(currentUser.id))
+        : [],
+    [visibleTasks, currentUser]
+  );
+
+  const overdue = useMemo(
+    () => myTasks.filter((t) => getTaskSla(t).level === "overdue"),
+    [myTasks]
+  );
+  const dueSoon = useMemo(
+    () => myTasks.filter((t) => getTaskSla(t).level === "warning"),
+    [myTasks]
+  );
+  const upcoming = useMemo(
+    () => myTasks.filter((t) => getTaskSla(t).level === "ok"),
+    [myTasks]
+  );
+  const completed = useMemo(
+    () =>
+      myTasks.filter(
+        (t) => t.status === "Completada" || t.status === "Cancelada"
+      ),
+    [myTasks]
+  );
+  const activeTasks = useMemo(
+    () => [...overdue, ...dueSoon, ...upcoming],
+    [overdue, dueSoon, upcoming]
+  );
 
   if (!currentUser) return null;
 
-  const myTasks = visibleTasks.filter((t) =>
-    t.assigneeIds.includes(currentUser.id)
-  );
-
-  const overdue = myTasks.filter((t) => getTaskSla(t).level === "overdue");
-  const dueSoon = myTasks.filter((t) => getTaskSla(t).level === "warning");
-  const upcoming = myTasks.filter((t) => getTaskSla(t).level === "ok");
-  const completed = myTasks.filter(
-    (t) => t.status === "Completada" || t.status === "Cancelada"
-  );
   const myLoggedHours = timeEntries
     .filter((tm) => tm.userId === currentUser.id)
     .reduce((acc, tm) => acc + tm.hours, 0);
@@ -69,6 +101,26 @@ export function MyWorkView() {
     pendingTaskReviews.length +
     pendingTaxReviews.length;
 
+  const filteredTasks =
+    filter === "active"
+      ? activeTasks
+      : filter === "overdue"
+      ? overdue
+      : filter === "upcoming"
+      ? upcoming
+      : filter === "completed"
+      ? completed
+      : myTasks;
+
+  const timelineGroups: TimelineGroup[] = visibleEvents
+    .map((ev, idx): TimelineGroup => ({
+      id: ev.id,
+      label: `${ev.code} · ${ev.name}`,
+      color: ["#1f3a4a", "#2b5ea8", "#b47805", "#1f7440"][idx % 4],
+      tasks: filteredTasks.filter((t) => t.eventId === ev.id),
+    }))
+    .filter((g) => g.tasks.length > 0);
+
   const renderTaskRow = (task: TaskItem) => {
     const ev = visibleEvents.find((e) => e.id === task.eventId);
     const sla = getTaskSla(task);
@@ -77,6 +129,7 @@ export function MyWorkView() {
     return (
       <div
         key={task.id}
+        className="tl-task-row"
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -84,7 +137,6 @@ export function MyWorkView() {
           justifyContent: "space-between",
           gap: 10,
           padding: "13px 16px",
-          borderBottom: "1px solid var(--line)",
         }}
       >
         <div
@@ -142,48 +194,44 @@ export function MyWorkView() {
     );
   };
 
-  const activeList =
-    tab === "overdue"
-      ? overdue
-      : tab === "upcoming"
-      ? upcoming
-      : tab === "completed"
-      ? completed
-      : [...overdue, ...dueSoon, ...upcoming];
+  const filterLabel =
+    filter === "active"
+      ? "Tareas activas"
+      : filter === "overdue"
+      ? "Tareas atrasadas"
+      : filter === "upcoming"
+      ? "Próximas entregas"
+      : filter === "completed"
+      ? "Tareas completadas"
+      : "Todas mis tareas";
 
   return (
     <div className="module-stack">
       <div className="module-header" style={{ marginBottom: 0 }}>
         <div>
           <h1>Mi Trabajo · {currentUser.fullName.split(" ")[0]}</h1>
-          <p>Bandeja personal organizada por prioridad y aprobaciones.</p>
+          <p>
+            Filtra dinámicamente tu línea de tiempo y haz clic en cualquier barra para editarla.
+          </p>
         </div>
         <span className="pill pill-brand mono">{myLoggedHours.toFixed(1)} h registradas</span>
       </div>
 
+      {/* Filtros dinámicos + selector Línea de tiempo / Lista */}
       <div className="module-toolbar" style={{ marginBottom: 0 }}>
-        <div className="subtabs" role="tablist" aria-label="Bandejas de mi trabajo">
+        <div className="subtabs" role="tablist" aria-label="Filtrar mis tareas">
           <button
             type="button"
-            className={`subtab ${tab === "pending" ? "active" : ""}`}
-            onClick={() => setTab("pending")}
+            className={`subtab ${filter === "active" ? "active" : ""}`}
+            onClick={() => setFilter("active")}
           >
             Activas
-            <span className="subtab-count">
-              {overdue.length + dueSoon.length + upcoming.length}
-            </span>
+            <span className="subtab-count">{activeTasks.length}</span>
           </button>
           <button
             type="button"
-            className={`subtab ${tab === "timeline" ? "active" : ""}`}
-            onClick={() => setTab("timeline")}
-          >
-            <GanttChart size={13} /> Línea de tiempo
-          </button>
-          <button
-            type="button"
-            className={`subtab ${tab === "overdue" ? "active" : ""}`}
-            onClick={() => setTab("overdue")}
+            className={`subtab ${filter === "overdue" ? "active" : ""}`}
+            onClick={() => setFilter("overdue")}
           >
             <AlertCircle size={13} /> Atrasadas
             {overdue.length > 0 ? (
@@ -192,24 +240,32 @@ export function MyWorkView() {
           </button>
           <button
             type="button"
-            className={`subtab ${tab === "upcoming" ? "active" : ""}`}
-            onClick={() => setTab("upcoming")}
+            className={`subtab ${filter === "upcoming" ? "active" : ""}`}
+            onClick={() => setFilter("upcoming")}
           >
             <Clock size={13} /> Próximas
             <span className="subtab-count">{upcoming.length}</span>
           </button>
           <button
             type="button"
-            className={`subtab ${tab === "completed" ? "active" : ""}`}
-            onClick={() => setTab("completed")}
+            className={`subtab ${filter === "completed" ? "active" : ""}`}
+            onClick={() => setFilter("completed")}
           >
             <CheckCircle2 size={13} /> Completadas
             <span className="subtab-count">{completed.length}</span>
           </button>
           <button
             type="button"
-            className={`subtab ${tab === "approvals" ? "active" : ""}`}
-            onClick={() => setTab("approvals")}
+            className={`subtab ${filter === "all" ? "active" : ""}`}
+            onClick={() => setFilter("all")}
+          >
+            Todas
+            <span className="subtab-count">{myTasks.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${filter === "approvals" ? "active" : ""}`}
+            onClick={() => setFilter("approvals")}
           >
             <ShieldAlert size={13} /> Aprobaciones
             {approvalsCount > 0 ? (
@@ -217,22 +273,30 @@ export function MyWorkView() {
             ) : null}
           </button>
         </div>
+
+        {filter !== "approvals" ? (
+          <div className="seg" role="group" aria-label="Formato de vista">
+            <button
+              type="button"
+              className={`seg-btn ${displayMode === "timeline" ? "active" : ""}`}
+              onClick={() => setDisplayMode("timeline")}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <GanttChart size={13} /> Línea de tiempo
+            </button>
+            <button
+              type="button"
+              className={`seg-btn ${displayMode === "list" ? "active" : ""}`}
+              onClick={() => setDisplayMode("list")}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <List size={13} /> Lista
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      {tab === "timeline" ? (
-        <TaskTimelineDiagram
-          groups={visibleEvents
-            .map((ev, idx): TimelineGroup => ({
-              id: ev.id,
-              label: `${ev.code} · ${ev.name}`,
-              color: ["#1f3a4a", "#2b5ea8", "#b47805", "#1f7440"][idx % 4],
-              tasks: myTasks.filter((t) => t.eventId === ev.id),
-            }))
-            .filter((g) => g.tasks.length > 0)}
-          title="Cronograma de mis tareas"
-          emptyMessage="Aún no tienes tareas asignadas para mostrar en la línea de tiempo."
-        />
-      ) : tab === "approvals" ? (
+      {filter === "approvals" ? (
         <div className="card card-padded module-stack" style={{ gap: 10 }}>
           {approvalsCount === 0 ? (
             <div className="empty-state-clean">No tienes aprobaciones pendientes.</div>
@@ -337,12 +401,20 @@ export function MyWorkView() {
             </>
           )}
         </div>
+      ) : displayMode === "timeline" ? (
+        <TaskTimelineDiagram
+          groups={timelineGroups}
+          title={filterLabel}
+          emptyMessage={`No tienes ${filterLabel.toLowerCase()} en este momento.`}
+        />
       ) : (
-        <div className="card">
-          {activeList.length === 0 ? (
-            <div className="empty-state-clean">Sin tareas en esta bandeja.</div>
+        <div className="card" style={{ overflow: "hidden" }}>
+          {filteredTasks.length === 0 ? (
+            <div className="empty-state-clean">
+              No tienes {filterLabel.toLowerCase()} en este momento.
+            </div>
           ) : (
-            activeList.map(renderTaskRow)
+            filteredTasks.map(renderTaskRow)
           )}
         </div>
       )}

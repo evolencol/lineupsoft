@@ -427,7 +427,7 @@ export function TaskTimelineDiagram({
 
                     {/* Filas de tareas */}
                     {!isCollapsed
-                      ? group.tasks.map((task) => {
+                      ? group.tasks.map((task, taskIdx) => {
                           const startIso = task.startDate || task.dueDate;
                           const endIso = task.dueDate || task.startDate;
                           const days = getDurationDays(startIso, endIso);
@@ -439,7 +439,11 @@ export function TaskTimelineDiagram({
                           const narrowBar = pos.widthPct < 13;
 
                           return (
-                            <div key={task.id} className="tl-row-grid tl-task-row">
+                            <div
+                              key={task.id}
+                              className="tl-row-grid tl-task-row"
+                              style={{ animationDelay: `${Math.min(taskIdx, 8) * 35}ms` }}
+                            >
                               <div className="tl-left-sticky">
                                 {owner ? (
                                   <span

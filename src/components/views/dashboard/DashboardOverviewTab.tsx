@@ -173,7 +173,7 @@ export function DashboardOverviewTab() {
             onClick={() => {
               setSelectedEventId(ev.id);
               setActiveSection("event-workspace");
-              setActiveEventTab("list");
+              setActiveEventTab("timeline");
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>

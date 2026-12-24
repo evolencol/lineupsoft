@@ -403,7 +403,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
   );
   const [selectedEventId, setSelectedEventId] = useState<string>("evt-1");
   const [activeEventTab, setActiveEventTab] =
-    useState<EventWorkspaceTab>("list");
+    useState<EventWorkspaceTab>("timeline");
   const [selectedFolderFilter, setSelectedFolderFilter] = useState<
     FolderCategory | "Todas"
   >("Todas");
@@ -1253,7 +1253,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       setSelectedSpaceSlug("all");
       setSelectedEventId(newEventId);
       setActiveSection("event-workspace");
-      setActiveEventTab("list");
+      setActiveEventTab("timeline");
 
       pushToast({
         type: "success",

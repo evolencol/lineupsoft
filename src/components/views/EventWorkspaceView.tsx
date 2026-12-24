@@ -98,11 +98,11 @@ export function EventWorkspaceView() {
     icon: React.ReactNode;
     hidden?: boolean;
   }> = [
+    { id: "timeline", label: "Línea de tiempo", icon: <BarChart3 size={14} /> },
     { id: "list", label: "Lista", icon: <List size={14} /> },
     { id: "kanban", label: "Kanban", icon: <Kanban size={14} /> },
     { id: "table", label: "Tabla", icon: <Table2 size={14} /> },
     { id: "calendar", label: "Calendario", icon: <Calendar size={14} /> },
-    { id: "timeline", label: "Cronograma", icon: <BarChart3 size={14} /> },
     {
       id: "budget",
       label: "Presupuesto",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -54,6 +54,15 @@ export function TaskDetailDrawer() {
   const [manualHours, setManualHours] = useState("1.5");
   const [manualNote, setManualNote] = useState("");
 
+  useEffect(() => {
+    if (!selectedTaskId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedTaskId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedTaskId, setSelectedTaskId]);
+
   if (!selectedTaskId) return null;
   const task = tasks.find((t) => t.id === selectedTaskId);
   if (!task) return null;
@@ -84,7 +93,13 @@ export function TaskDetailDrawer() {
 
   return (
     <div className="drawer-backdrop" onClick={() => setSelectedTaskId(null)}>
-      <aside className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={task.title}
+        className="drawer-panel"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="drawer-header">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span className="pill pill-brand mono">{ev?.code}</span>
@@ -680,7 +695,7 @@ export function TaskDetailDrawer() {
             </div>
           ) : null}
         </div>
-      </aside>
+      </div>
     </div>
   );
 }
