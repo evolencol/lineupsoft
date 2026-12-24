@@ -34,7 +34,10 @@ export function FinanceKpiStrip({
         </div>
         <div className="kpi-value mono">{formatCompactCop(totalContract)}</div>
         <div className="kpi-meta" title={formatCop(totalBudget)}>
-          Tope aprobado: <strong className="mono">{formatCompactCop(totalBudget)}</strong>
+          Tope:{" "}
+          <strong className="mono" style={{ whiteSpace: "nowrap" }}>
+            {formatCompactCop(totalBudget)}
+          </strong>
         </div>
       </div>
 
@@ -47,7 +50,10 @@ export function FinanceKpiStrip({
         </div>
         <div className="kpi-value mono">{formatCompactCop(totalRealExpenses)}</div>
         <div className="kpi-meta">
-          Horas equipo: <strong className="mono">{formatCompactCop(laborCostCop)}</strong>
+          Equipo:{" "}
+          <strong className="mono" style={{ whiteSpace: "nowrap" }}>
+            {formatCompactCop(laborCostCop)}
+          </strong>
         </div>
       </div>
 
@@ -58,7 +64,10 @@ export function FinanceKpiStrip({
         </div>
         <div className="kpi-value mono">{formatCompactCop(totalPaidNet)}</div>
         <div className="kpi-meta">
-          Pendiente: <strong className="mono">{formatCompactCop(totalPendingPayments)}</strong>
+          Pend.:{" "}
+          <strong className="mono" style={{ whiteSpace: "nowrap" }}>
+            {formatCompactCop(totalPendingPayments)}
+          </strong>
         </div>
       </div>
 

@@ -103,7 +103,7 @@ export function VendorsPaymentsView({
             className={`subtab ${tab === "vendors" ? "active" : ""}`}
             onClick={() => setTab("vendors")}
           >
-            <Users size={14} /> Proveedores y Artistas
+            <Users size={14} /> Proveedores
             <span className="subtab-count">{scopedVendors.length}</span>
           </button>
           {permissions.canViewCosts ? (
@@ -114,7 +114,7 @@ export function VendorsPaymentsView({
               className={`subtab ${tab === "payments" ? "active" : ""}`}
               onClick={() => setTab("payments")}
             >
-              <CreditCard size={14} /> Pagos y Retenciones
+              <CreditCard size={14} /> Pagos
               {blockedCount > 0 ? (
                 <span className="subtab-count warn">{blockedCount}</span>
               ) : (

@@ -44,7 +44,7 @@ export function DashboardView() {
             className={`subtab ${tab === "agenda" ? "active" : ""}`}
             onClick={() => setTab("agenda")}
           >
-            <Calendar size={14} /> Agenda semanal
+            <Calendar size={14} /> Agenda
           </button>
           <button
             type="button"
@@ -53,7 +53,7 @@ export function DashboardView() {
             className={`subtab ${tab === "alerts" ? "active" : ""}`}
             onClick={() => setTab("alerts")}
           >
-            <BellRing size={14} /> Alertas y decisiones
+            <BellRing size={14} /> Alertas
             {totalAlerts > 0 ? (
               <span className={`subtab-count ${pendingOverBudgets > 0 ? "warn" : ""}`}>
                 {totalAlerts}

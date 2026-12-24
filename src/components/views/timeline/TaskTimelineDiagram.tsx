@@ -145,9 +145,12 @@ export function TaskTimelineDiagram({
     return { leftPct, widthPct };
   };
 
-  // Marcas del eje horizontal (ruler)
+  // Marcas del eje horizontal (ruler) sin colisiones de texto
   const ticks = useMemo(() => {
     const result: Array<{ ms: number; label: string; strong: boolean; leftPct: number }> = [];
+    const minGapDays = scale === "day" ? 1 : scale === "week" ? 4 : 10;
+    let lastTickDay = -999;
+
     for (let i = 0; i <= totalDays; i++) {
       const ms = minMs + i * DAY_MS;
       const d = new Date(ms);
@@ -163,22 +166,24 @@ export function TaskTimelineDiagram({
           leftPct,
         });
       } else if (scale === "week") {
-        if (i === 0 || wd === 1 || day === 1) {
+        if ((i === 0 || wd === 1 || day === 1) && i - lastTickDay >= minGapDays) {
           result.push({
             ms,
             label: `${day} ${SHORT_MONTHS[d.getMonth()]}`,
             strong: day === 1 || i === 0,
             leftPct,
           });
+          lastTickDay = i;
         }
       } else {
-        if (i === 0 || day === 1 || day === 15) {
+        if ((i === 0 || day === 1 || day === 15) && i - lastTickDay >= minGapDays) {
           result.push({
             ms,
             label: `${day} ${SHORT_MONTHS[d.getMonth()]}`,
             strong: day === 1,
             leftPct,
           });
+          lastTickDay = i;
         }
       }
     }

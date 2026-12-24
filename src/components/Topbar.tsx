@@ -217,16 +217,15 @@ export function Topbar({
 
           {notifOpen ? (
             <div
-              className="card"
+              className="card topbar-popover"
               style={{
                 position: "absolute",
                 right: 0,
                 top: 46,
-                width: "min(360px, calc(100vw - 24px))",
+                width: "min(350px, calc(100vw - 24px))",
                 maxHeight: 420,
                 overflowY: "auto",
                 boxShadow: "var(--shadow-lg)",
-                zIndex: 55,
               }}
             >
               <div
@@ -361,7 +360,7 @@ export function Topbar({
 
             {roleMenuOpen ? (
               <div
-                className="card"
+                className="card topbar-popover"
                 style={{
                   position: "absolute",
                   right: 0,
@@ -369,7 +368,6 @@ export function Topbar({
                   width: "min(305px, calc(100vw - 24px))",
                   padding: 14,
                   boxShadow: "var(--shadow-lg)",
-                  zIndex: 55,
                 }}
               >
                 <div
