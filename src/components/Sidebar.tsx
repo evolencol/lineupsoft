@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Truck,
   Wallet,
+  X,
   Zap,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
@@ -66,12 +67,23 @@ export function Sidebar({
 
   return (
     <aside className={`sidebar glass glass--chrome ${mobileOpen ? "mobile-open" : ""}`}>
-      <div className="sidebar-brand">
-        <div className="brand-logo">LU</div>
-        <div className="brand-titles">
-          <span className="brand-name">Line Up OS</span>
-          <span className="brand-sub">Entretenimiento S.A.S.</span>
+      <div className="sidebar-brand" style={{ justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <div className="brand-logo">LU</div>
+          <div className="brand-titles">
+            <span className="brand-name">Line Up OS</span>
+            <span className="brand-sub">Entretenimiento S.A.S.</span>
+          </div>
         </div>
+        <button
+          type="button"
+          className="icon-btn sidebar-mobile-close"
+          onClick={onCloseMobile}
+          aria-label="Cerrar menú"
+          style={{ width: 32, height: 32 }}
+        >
+          <X size={15} />
+        </button>
       </div>
 
       {/* Navegación principal con lente líquido deslizante */}

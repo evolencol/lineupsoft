@@ -190,13 +190,7 @@ export function TaskDetailDrawer() {
           ) : null}
 
           {/* Campos estándar obligatorios (Sección 3.3 & Regla 5.3.2) */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: 10,
-            }}
-          >
+          <div className="modal-grid-2">
             <div>
               <label className="field-label">Estado</label>
               <select
@@ -505,7 +499,7 @@ export function TaskDetailDrawer() {
                 );
                 setManualNote("");
               }}
-              style={{ display: "grid", gridTemplateColumns: "90px 1fr auto", gap: 8 }}
+              className="drawer-time-form"
             >
               <input
                 type="number"

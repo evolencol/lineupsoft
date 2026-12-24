@@ -326,6 +326,7 @@ export function Topbar({
                 {currentUser.initials}
               </span>
               <span
+                className="mobile-user-name"
                 style={{
                   fontSize: 12,
                   fontWeight: 650,

@@ -64,14 +64,7 @@ export function DocsWikiView({ eventId }: { eventId: string }) {
   };
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "290px 1fr",
-        gap: 16,
-        alignItems: "start",
-      }}
-    >
+    <div className="wiki-layout">
       {/* Índice lateral de documentos por carpeta */}
       <div className="card" style={{ padding: 12 }}>
         <div
@@ -188,14 +181,7 @@ export function DocsWikiView({ eventId }: { eventId: string }) {
           </div>
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1.3fr auto",
-            gap: 10,
-            alignItems: "center",
-          }}
-        >
+        <div className="wiki-meta-grid">
           <div>
             <label className="field-label">Carpeta del Evento (Nivel 3)</label>
             <select

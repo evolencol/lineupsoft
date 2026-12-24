@@ -414,7 +414,7 @@ export function AuthScreen() {
                 />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="modal-grid-2">
                 <div>
                   <label className="field-label" htmlFor="reg-email">
                     Correo
@@ -445,7 +445,7 @@ export function AuthScreen() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="modal-grid-2">
                 <div>
                   <label className="field-label" htmlFor="reg-department">
                     Área / Espacio

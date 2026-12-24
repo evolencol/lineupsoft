@@ -111,11 +111,8 @@ export function TimelineWorkloadView({
                       <div
                         key={t.id}
                         onClick={() => setSelectedTaskId(t.id)}
+                        className="gantt-row"
                         style={{
-                          display: "grid",
-                          gridTemplateColumns: "240px 1fr",
-                          gap: 12,
-                          alignItems: "center",
                           cursor: "pointer",
                         }}
                       >
@@ -203,15 +200,7 @@ export function TimelineWorkloadView({
             );
 
             return (
-              <div
-                key={u.id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "230px 1fr auto",
-                  gap: 14,
-                  alignItems: "center",
-                }}
-              >
+              <div key={u.id} className="workload-row">
                 <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                   <span
                     className="avatar"

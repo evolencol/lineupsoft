@@ -359,6 +359,7 @@ export function DashboardView() {
           </div>
 
           <div
+            className="dash-today-row"
             style={{
               display: "flex",
               alignItems: "center",
@@ -617,7 +618,10 @@ export function DashboardView() {
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div
+            className="dash-focus-row"
+            style={{ display: "flex", alignItems: "center", gap: 16 }}
+          >
             <div style={{ position: "relative", width: 92, height: 92, flexShrink: 0 }}>
               <svg width="92" height="92" viewBox="0 0 92 92">
                 <g transform="rotate(-90 46 46)">
@@ -893,6 +897,7 @@ export function DashboardView() {
                     />
                   </div>
                   <span
+                    className="area-bar-chart-label"
                     style={{
                       fontSize: 11.5,
                       fontWeight: 650,

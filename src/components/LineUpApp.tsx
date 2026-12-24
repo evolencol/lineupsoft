@@ -6,6 +6,7 @@ import {
   CheckSquare,
   FolderKanban,
   LayoutDashboard,
+  Search,
   Truck,
 } from "lucide-react";
 import { LineUpProvider, useLineUp } from "@/context/LineUpContext";
@@ -109,6 +110,13 @@ function WorkspaceShell() {
       <PaneWallpaper />
 
       <div className="app-shell">
+        {mobileSidebarOpen ? (
+          <div
+            className="sidebar-mobile-backdrop"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        ) : null}
+
         <Sidebar
           mobileOpen={mobileSidebarOpen}
           onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -149,60 +157,71 @@ function WorkspaceShell() {
           </main>
         </div>
 
-        {/* Barra flotante inferior móvil estilo Pane (.tabbar) */}
+        {/* Barra flotante inferior móvil estilo Pane (.mobile-bottom-dock + FAB Búsqueda) */}
         {currentUser.role !== "proveedor" ? (
-          <nav className="mobile-tabbar glass glass--chrome no-print">
+          <div className="mobile-bottom-dock no-print">
+            <nav className="mobile-tabbar glass glass--chrome">
+              <button
+                type="button"
+                className={`mobile-tab-btn ${
+                  activeSection === "dashboard" ? "active" : ""
+                }`}
+                onClick={() => setActiveSection("dashboard")}
+              >
+                <LayoutDashboard size={17} />
+                <span>Inicio</span>
+              </button>
+              <button
+                type="button"
+                className={`mobile-tab-btn ${
+                  activeSection === "my-work" ? "active" : ""
+                }`}
+                onClick={() => setActiveSection("my-work")}
+              >
+                <CheckSquare size={17} />
+                <span>Tareas</span>
+              </button>
+              <button
+                type="button"
+                className={`mobile-tab-btn ${
+                  activeSection === "event-workspace" ? "active" : ""
+                }`}
+                onClick={() => setActiveSection("event-workspace")}
+              >
+                <FolderKanban size={17} />
+                <span>Eventos</span>
+              </button>
+              <button
+                type="button"
+                className={`mobile-tab-btn ${
+                  activeSection === "global-calendar" ? "active" : ""
+                }`}
+                onClick={() => setActiveSection("global-calendar")}
+              >
+                <CalendarDays size={17} />
+                <span>Agenda</span>
+              </button>
+              <button
+                type="button"
+                className={`mobile-tab-btn ${
+                  activeSection === "vendors-hub" ? "active" : ""
+                }`}
+                onClick={() => setActiveSection("vendors-hub")}
+              >
+                <Truck size={17} />
+                <span>Pagos</span>
+              </button>
+            </nav>
+
             <button
               type="button"
-              className={`nav-item ${
-                activeSection === "dashboard" ? "active" : ""
-              }`}
-              style={{ width: "auto", padding: "7px 12px" }}
-              onClick={() => setActiveSection("dashboard")}
+              className="mobile-search-fab glass glass--chrome"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Buscar rápido"
             >
-              <LayoutDashboard size={17} />
+              <Search size={20} />
             </button>
-            <button
-              type="button"
-              className={`nav-item ${
-                activeSection === "my-work" ? "active" : ""
-              }`}
-              style={{ width: "auto", padding: "7px 12px" }}
-              onClick={() => setActiveSection("my-work")}
-            >
-              <CheckSquare size={17} />
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${
-                activeSection === "event-workspace" ? "active" : ""
-              }`}
-              style={{ width: "auto", padding: "7px 12px" }}
-              onClick={() => setActiveSection("event-workspace")}
-            >
-              <FolderKanban size={17} />
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${
-                activeSection === "global-calendar" ? "active" : ""
-              }`}
-              style={{ width: "auto", padding: "7px 12px" }}
-              onClick={() => setActiveSection("global-calendar")}
-            >
-              <CalendarDays size={17} />
-            </button>
-            <button
-              type="button"
-              className={`nav-item ${
-                activeSection === "vendors-hub" ? "active" : ""
-              }`}
-              style={{ width: "auto", padding: "7px 12px" }}
-              onClick={() => setActiveSection("vendors-hub")}
-            >
-              <Truck size={17} />
-            </button>
-          </nav>
+          </div>
         ) : null}
 
         <TaskDetailDrawer />

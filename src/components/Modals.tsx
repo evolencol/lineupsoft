@@ -201,13 +201,7 @@ export function NewEventModal() {
                 />
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 10,
-                }}
-              >
+              <div className="modal-grid-2">
                 <div>
                   <label className="field-label">Cliente / Marca Asociada</label>
                   <input
@@ -230,13 +224,7 @@ export function NewEventModal() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr 1fr",
-                  gap: 10,
-                }}
-              >
+              <div className="modal-grid-3">
                 <div>
                   <label className="field-label">Espacio / Área *</label>
                   <select
@@ -287,13 +275,7 @@ export function NewEventModal() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr 1fr 1fr",
-                  gap: 10,
-                }}
-              >
+              <div className="modal-grid-4">
                 <div>
                   <label className="field-label">Fecha Inicio *</label>
                   <input
@@ -461,7 +443,7 @@ export function IntakeModal() {
           </button>
         </div>
         <div className="modal-body" style={{ display: "grid", gap: 11 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div className="modal-grid-2">
             <div>
               <label className="field-label">Evento *</label>
               <select
@@ -504,7 +486,7 @@ export function IntakeModal() {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div className="modal-grid-2">
             <div>
               <label className="field-label">Prioridad</label>
               <select

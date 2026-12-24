@@ -184,14 +184,10 @@ export function TaskListView({
       {permissions.canCreateEdit ? (
         <form
           onSubmit={handleQuickAdd}
-          className="card"
+          className="card form-grid-quick-task"
           style={{
             padding: 12,
             marginBottom: 16,
-            display: "grid",
-            gridTemplateColumns: "2fr 1.1fr 1.1fr 1fr 0.9fr 125px auto",
-            gap: 8,
-            alignItems: "center",
           }}
         >
           <input

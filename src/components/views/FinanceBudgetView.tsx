@@ -418,14 +418,11 @@ export function FinanceBudgetView({
         {showRubroForm ? (
           <form
             onSubmit={handleAddRubroSubmit}
+            className="form-grid-budget-line"
             style={{
               padding: 14,
               borderBottom: "1px solid var(--border-subtle)",
               background: "var(--bg-surface-subtle)",
-              display: "grid",
-              gridTemplateColumns: "1fr 1.5fr 1fr auto",
-              gap: 8,
-              alignItems: "end",
             }}
           >
             <div>
@@ -566,16 +563,7 @@ export function FinanceBudgetView({
             + Registrar Gasto Real en Presupuesto (Regla 5.3.3: valida tope aprobado
             automáticamente)
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: globalMode
-                ? "1fr 1.2fr 1.5fr 1fr 130px 120px auto"
-                : "1.3fr 1.8fr 1fr 135px 125px auto",
-              gap: 8,
-              alignItems: "end",
-            }}
-          >
+          <div className="form-grid-expense">
             {globalMode ? (
               <div>
                 <label className="field-label">Evento *</label>

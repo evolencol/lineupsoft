@@ -85,13 +85,7 @@ export function TemplatesAndIntakeView() {
           presupuestal en segundos.
         </p>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: 14,
-          }}
-        >
+        <div className="grid-auto-cards">
           {templates.map((tpl) => (
             <div
               key={tpl.id}
@@ -299,13 +293,7 @@ export function AutomationsBoardView() {
         </p>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
-          gap: 12,
-        }}
-      >
+      <div className="grid-auto-cards">
         {automations.map((rule) => (
           <div
             key={rule.id}
