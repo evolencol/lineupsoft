@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertCircle, CheckCircle2, Clock, Play, ShieldAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, GanttChart, Play, ShieldAlert } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { formatCop, formatDateShort, getTaskSla } from "@/lib/formatters";
 import { TASK_STATUSES, TaskItem, TaskStatus } from "@/types/lineup";
+import { TaskTimelineDiagram, TimelineGroup } from "./timeline/TaskTimelineDiagram";
 
-type MyWorkTab = "pending" | "overdue" | "upcoming" | "completed" | "approvals";
+type MyWorkTab = "pending" | "timeline" | "overdue" | "upcoming" | "completed" | "approvals";
 
 export function MyWorkView() {
   const {
@@ -174,6 +175,13 @@ export function MyWorkView() {
           </button>
           <button
             type="button"
+            className={`subtab ${tab === "timeline" ? "active" : ""}`}
+            onClick={() => setTab("timeline")}
+          >
+            <GanttChart size={13} /> Línea de tiempo
+          </button>
+          <button
+            type="button"
             className={`subtab ${tab === "overdue" ? "active" : ""}`}
             onClick={() => setTab("overdue")}
           >
@@ -211,7 +219,20 @@ export function MyWorkView() {
         </div>
       </div>
 
-      {tab === "approvals" ? (
+      {tab === "timeline" ? (
+        <TaskTimelineDiagram
+          groups={visibleEvents
+            .map((ev, idx): TimelineGroup => ({
+              id: ev.id,
+              label: `${ev.code} · ${ev.name}`,
+              color: ["#1f3a4a", "#2b5ea8", "#b47805", "#1f7440"][idx % 4],
+              tasks: myTasks.filter((t) => t.eventId === ev.id),
+            }))
+            .filter((g) => g.tasks.length > 0)}
+          title="Cronograma de mis tareas"
+          emptyMessage="Aún no tienes tareas asignadas para mostrar en la línea de tiempo."
+        />
+      ) : tab === "approvals" ? (
         <div className="card card-padded module-stack" style={{ gap: 10 }}>
           {approvalsCount === 0 ? (
             <div className="empty-state-clean">No tienes aprobaciones pendientes.</div>

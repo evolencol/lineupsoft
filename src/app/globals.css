@@ -1678,6 +1678,329 @@ h4 {
   align-items: center;
 }
 
+/* ============================================================================
+   DIAGRAMA DIDÁCTICO DE LÍNEA DE TIEMPO (.tl-*)
+   ============================================================================ */
+.tl-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.tl-stat-chip strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.tl-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.tl-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.tl-swatch-line {
+  width: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--bad);
+}
+
+.tl-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  position: relative;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.tl-board {
+  min-width: 780px;
+  position: relative;
+}
+
+.tl-row-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  align-items: stretch;
+}
+
+.tl-header-row {
+  border-bottom: 1px solid var(--line);
+  background: var(--card-2);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+
+.tl-left-sticky {
+  padding: 10px 14px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  background: inherit;
+  position: sticky;
+  left: 0;
+  z-index: 4;
+}
+
+.tl-header-row .tl-left-sticky {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--card-2);
+  z-index: 7;
+}
+
+.tl-axis-track {
+  position: relative;
+  min-height: 44px;
+}
+
+.tl-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--line);
+  padding: 6px 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tl-tick-strong {
+  border-left: 1px solid var(--line-2);
+  color: var(--ink-2);
+}
+
+.tl-weekend-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  pointer-events: none;
+}
+
+.tl-today-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--bad);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tl-today-badge {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  background: var(--bad);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 8;
+  box-shadow: 0 3px 8px -2px rgba(184, 50, 31, 0.4);
+}
+
+.tl-group-row {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card-2) 60%, var(--card));
+  cursor: pointer;
+}
+
+.tl-group-row:hover {
+  background: var(--card-2);
+}
+
+.tl-group-summary-bar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 10px;
+  border-radius: 999px;
+  opacity: 0.25;
+}
+
+.tl-task-row {
+  border-bottom: 1px solid var(--edge);
+  background: var(--card);
+  transition: background 0.16s var(--ease);
+}
+
+.tl-task-row:hover {
+  background: color-mix(in srgb, var(--card-2) 55%, var(--card));
+}
+
+.tl-task-row:last-child {
+  border-bottom: none;
+}
+
+.tl-track-area {
+  position: relative;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+}
+
+.tl-bar-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 10px;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px -6px rgba(16, 33, 42, 0.35);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), filter 0.18s var(--ease);
+  z-index: 2;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tl-bar-btn:hover {
+  transform: translateY(calc(-50% - 1px));
+  box-shadow: 0 8px 18px -6px rgba(16, 33, 42, 0.42);
+  filter: brightness(1.04);
+  z-index: 5;
+}
+
+.tl-bar-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.tl-bar-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-bar-outside-tag {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tl-milestone-diamond {
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.tl-tooltip {
+  position: fixed;
+  z-index: 120;
+  width: 270px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--tip-bg);
+  color: var(--tip-ink);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tl-tooltip strong {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tl-tooltip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.tl-tooltip-k {
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 0.68;
+  display: block;
+}
+
+.tl-tooltip-v {
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+@media (max-width: 760px) {
+  .tl-row-grid {
+    grid-template-columns: 195px 1fr;
+  }
+  .tl-board {
+    min-width: 680px;
+  }
+  .tl-left-sticky {
+    padding: 8px 10px;
+  }
+}
+
 .modal-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

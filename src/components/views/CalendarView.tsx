@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { formatCop, formatDateShort } from "@/lib/formatters";
 import { EventProject, PaymentOrder, TaskItem } from "@/types/lineup";
+import { TaskTimelineDiagram, TimelineGroup } from "./timeline/TaskTimelineDiagram";
 
 interface CalendarEntry {
   id: string;
@@ -52,7 +53,7 @@ export function CalendarView({
   // Arrancamos en Diciembre 2026 (fecha activa del portafolio)
   const [year, setYear] = useState(2026);
   const [month, setMonth] = useState(11); // 0-indexed: 11 = Diciembre
-  const [mode, setMode] = useState<"month" | "agenda">("month");
+  const [mode, setMode] = useState<"month" | "agenda" | "timeline">("month");
 
   const entries = useMemo<CalendarEntry[]>(() => {
     const list: CalendarEntry[] = [];
@@ -216,10 +217,28 @@ export function CalendarView({
           >
             Agenda / Semanal
           </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${mode === "timeline" ? "btn-primary" : "btn-secondary"}`}
+            onClick={() => setMode("timeline")}
+          >
+            Línea de tiempo
+          </button>
         </div>
       </div>
 
-      {mode === "month" ? (
+      {mode === "timeline" ? (
+        <TaskTimelineDiagram
+          groups={events
+            .map((ev, idx): TimelineGroup => ({
+              id: ev.id,
+              label: `${ev.code} · ${ev.name}`,
+              color: ["#1f3a4a", "#2b5ea8", "#b47805", "#1f7440"][idx % 4],
+              tasks: tasks.filter((t) => t.eventId === ev.id),
+            }))
+            .filter((g) => g.tasks.length > 0)}
+        />
+      ) : mode === "month" ? (
         <div style={{ overflowX: "auto" }}>
           <div className="calendar-grid">
             {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((wd) => (
