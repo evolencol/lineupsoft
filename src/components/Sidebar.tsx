@@ -73,13 +73,29 @@ export function Sidebar({
       <aside className="rail-wrap no-print" aria-label="Navegación principal">
         <div className="rail">
           <div className="rail__body">
-            {/* Curva orgánica superior */}
-            <svg className="rail__cap-top" viewBox="0 0 100 100" aria-hidden="true">
-              <path d="M0 100 C0 50 100 50 100 0 L0 0 Z" fill="currentColor" transform="scale(1,-1) translate(0,-100)" />
+            {/* Curva orgánica superior (tangente continua y simétrica al riel) */}
+            <svg
+              className="rail__cap-top"
+              viewBox="0 0 84 56"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 0 C0 24 84 18 84 56 L84 58 L0 58 Z"
+                fill="currentColor"
+              />
             </svg>
-            {/* Curva orgánica inferior */}
-            <svg className="rail__cap-bottom" viewBox="0 0 100 100" aria-hidden="true">
-              <path d="M0 0 C0 50 100 50 100 100 L0 100 Z" fill="currentColor" transform="scale(1,-1) translate(0,-100)" />
+            {/* Curva orgánica inferior (espejo exacto de la superior) */}
+            <svg
+              className="rail__cap-bottom"
+              viewBox="0 0 84 56"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 56 C0 32 84 38 84 0 L84 -2 L0 -2 Z"
+                fill="currentColor"
+              />
             </svg>
 
             {/* Logo compacto arriba */}
@@ -88,9 +104,9 @@ export function Sidebar({
               onClick={() => goSection(currentUser?.role === "proveedor" ? "vendors-hub" : "dashboard")}
               title="Line Up Entretenimiento · Inicio"
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 15,
+                width: 42,
+                height: 42,
+                borderRadius: 14,
                 background: "rgba(255,255,255,0.16)",
                 color: "#fff",
                 fontWeight: 800,
