@@ -1,12 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { BarChart3, Users } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
-import {
-  computeEventProgress,
-  formatCop,
-  formatDateShort,
-} from "@/lib/formatters";
+import { computeEventProgress, formatCop, formatDateShort } from "@/lib/formatters";
 import { EventPhase, TaskItem } from "@/types/lineup";
 
 export function TimelineWorkloadView({
@@ -17,8 +14,8 @@ export function TimelineWorkloadView({
   tasks: TaskItem[];
 }) {
   const { users, permissions, setSelectedTaskId } = useLineUp();
+  const [mode, setMode] = useState<"gantt" | "workload">("gantt");
 
-  // Cálculo de rango temporal para barras estilo Gantt
   const allDates = [
     ...phases.flatMap((p) => [p.startDate, p.endDate]),
     ...tasks.flatMap((t) => [t.startDate, t.dueDate]),
@@ -38,10 +35,7 @@ export function TimelineWorkloadView({
     const s = new Date(`${startIso}T00:00:00`).getTime();
     const e = new Date(`${endIso}T23:59:59`).getTime();
     const leftPct = Math.max(0, Math.min(92, ((s - minMs) / spanMs) * 100));
-    const widthPct = Math.max(
-      8,
-      Math.min(100 - leftPct, ((e - s) / spanMs) * 100)
-    );
+    const widthPct = Math.max(8, Math.min(100 - leftPct, ((e - s) / spanMs) * 100));
     return { leftPct, widthPct };
   };
 
@@ -50,29 +44,32 @@ export function TimelineWorkloadView({
   );
 
   return (
-    <div style={{ display: "grid", gap: 18 }}>
-      {/* Cronograma / Diagrama Gantt por Etapas e Hitos */}
-      <div className="card card-padded">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 14,
-          }}
-        >
-          <div>
-            <h3 style={{ fontSize: 15.5, fontWeight: 800 }}>
-              Cronograma Visual (Gantt) por Etapas del Evento
-            </h3>
-            <p style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-              Ventana operativa: {formatDateShort(new Date(minMs).toISOString())} →{" "}
-              {formatDateShort(new Date(maxMs).toISOString())}
-            </p>
-          </div>
+    <div className="module-stack">
+      <div className="module-toolbar" style={{ marginBottom: 0 }}>
+        <div className="subtabs" role="tablist">
+          <button
+            type="button"
+            className={`subtab ${mode === "gantt" ? "active" : ""}`}
+            onClick={() => setMode("gantt")}
+          >
+            <BarChart3 size={14} /> Cronograma Gantt
+          </button>
+          <button
+            type="button"
+            className={`subtab ${mode === "workload" ? "active" : ""}`}
+            onClick={() => setMode("workload")}
+          >
+            <Users size={14} /> Carga del equipo
+          </button>
         </div>
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          {formatDateShort(new Date(minMs).toISOString())} →{" "}
+          {formatDateShort(new Date(maxMs).toISOString())}
+        </span>
+      </div>
 
-        <div style={{ display: "grid", gap: 12 }}>
+      {mode === "gantt" ? (
+        <div className="card card-padded module-stack" style={{ gap: 14 }}>
           {phases.map((ph) => {
             const phTasks = tasks.filter((t) => t.phaseId === ph.id);
             const pct = computeEventProgress(phTasks);
@@ -80,45 +77,39 @@ export function TimelineWorkloadView({
               <div
                 key={ph.id}
                 style={{
-                  border: "1px solid var(--border-subtle)",
-                  borderRadius: "var(--radius-sm)",
-                  padding: 12,
+                  border: "1px solid var(--line)",
+                  borderRadius: 16,
+                  padding: 14,
                 }}
               >
                 <div
                   style={{
                     display: "flex",
                     justifyContent: "space-between",
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: 700,
-                    marginBottom: 8,
+                    marginBottom: 10,
                   }}
                 >
                   <span style={{ color: ph.color }}>{ph.name}</span>
-                  <span className="mono" style={{ fontSize: 12 }}>
-                    {pct}% · {formatDateShort(ph.startDate)} →{" "}
-                    {formatDateShort(ph.endDate)}
+                  <span className="mono" style={{ fontSize: 12, color: "var(--muted)" }}>
+                    {pct}%
                   </span>
                 </div>
 
-                <div style={{ display: "grid", gap: 6 }}>
+                <div style={{ display: "grid", gap: 7 }}>
                   {phTasks.map((t) => {
-                    const { leftPct, widthPct } = getBarPos(
-                      t.startDate,
-                      t.dueDate
-                    );
+                    const { leftPct, widthPct } = getBarPos(t.startDate, t.dueDate);
                     return (
                       <div
                         key={t.id}
                         onClick={() => setSelectedTaskId(t.id)}
                         className="gantt-row"
-                        style={{
-                          cursor: "pointer",
-                        }}
+                        style={{ cursor: "pointer" }}
                       >
                         <span
                           style={{
-                            fontSize: 12,
+                            fontSize: 12.5,
                             whiteSpace: "nowrap",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -129,9 +120,9 @@ export function TimelineWorkloadView({
                         <div
                           style={{
                             position: "relative",
-                            height: 22,
-                            background: "var(--bg-surface-subtle)",
-                            borderRadius: 6,
+                            height: 24,
+                            background: "var(--card-2)",
+                            borderRadius: 7,
                           }}
                         >
                           <div
@@ -143,12 +134,12 @@ export function TimelineWorkloadView({
                               bottom: 3,
                               background:
                                 t.status === "Completada"
-                                  ? "var(--accent-emerald)"
+                                  ? "var(--good)"
                                   : t.status === "Bloqueada"
-                                  ? "var(--accent-coral)"
+                                  ? "var(--bad)"
                                   : ph.color,
-                              borderRadius: 4,
-                              padding: "0 6px",
+                              borderRadius: 5,
+                              padding: "0 8px",
                               color: "#fff",
                               fontSize: 10.5,
                               fontWeight: 700,
@@ -158,7 +149,7 @@ export function TimelineWorkloadView({
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {t.status} ({formatDateShort(t.dueDate)})
+                            {t.status}
                           </div>
                         </div>
                       </div>
@@ -169,18 +160,8 @@ export function TimelineWorkloadView({
             );
           })}
         </div>
-      </div>
-
-      {/* Carga de Trabajo (Workload) y Costo Hora por Persona */}
-      <div className="card card-padded">
-        <h3 style={{ fontSize: 15.5, fontWeight: 800, marginBottom: 4 }}>
-          Carga de Trabajo del Equipo (Workload · Horas Asignadas vs. Capacidad)
-        </h3>
-        <p style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 14 }}>
-          Balanceo de capacidad operativa para evitar cuellos de botella en montaje y cierre.
-        </p>
-
-        <div style={{ display: "grid", gap: 11 }}>
+      ) : (
+        <div className="card card-padded module-stack" style={{ gap: 12 }}>
           {internalTeam.map((u) => {
             const assignedTasks = tasks.filter(
               (t) =>
@@ -188,10 +169,7 @@ export function TimelineWorkloadView({
                 t.status !== "Completada" &&
                 t.status !== "Cancelada"
             );
-            const assignedHours = assignedTasks.reduce(
-              (acc, t) => acc + t.estimatedHours,
-              0
-            );
+            const assignedHours = assignedTasks.reduce((acc, t) => acc + t.estimatedHours, 0);
             const loggedHours = tasks
               .filter((t) => t.assigneeIds.includes(u.id))
               .reduce((acc, t) => acc + t.loggedHours, 0);
@@ -201,20 +179,13 @@ export function TimelineWorkloadView({
 
             return (
               <div key={u.id} className="workload-row">
-                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                  <span
-                    className="avatar"
-                    style={{ background: u.avatarColor }}
-                  >
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span className="avatar" style={{ background: u.avatarColor }}>
                     {u.initials}
                   </span>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>
-                      {u.fullName}
-                    </div>
-                    <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
-                      {u.jobTitle}
-                    </div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>{u.fullName}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--muted)" }}>{u.jobTitle}</div>
                   </div>
                 </div>
 
@@ -223,14 +194,14 @@ export function TimelineWorkloadView({
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
-                      fontSize: 11.5,
-                      marginBottom: 4,
+                      fontSize: 12,
+                      marginBottom: 5,
                     }}
                   >
                     <span>
-                      {assignedHours}h activas / {u.weeklyCapacityHours}h sem. ({loadPct}%)
+                      {assignedHours}h / {u.weeklyCapacityHours}h ({loadPct}%)
                     </span>
-                    <span className="mono">{loggedHours}h ejecutadas</span>
+                    <span className="mono">{loggedHours}h reg.</span>
                   </div>
                   <div className="progress-track">
                     <div
@@ -239,37 +210,32 @@ export function TimelineWorkloadView({
                         width: `${Math.min(100, loadPct)}%`,
                         background:
                           loadPct > 90
-                            ? "var(--accent-coral)"
+                            ? "var(--bad)"
                             : loadPct > 70
-                            ? "var(--accent-amber)"
-                            : "var(--accent-emerald)",
+                            ? "var(--warn)"
+                            : "var(--good)",
                       }}
                     />
                   </div>
                 </div>
 
                 {permissions.canViewCosts ? (
-                  <div
-                    className="mono"
-                    style={{ fontSize: 12, textAlign: "right", minWidth: 125 }}
-                  >
+                  <div className="mono" style={{ fontSize: 12.5, textAlign: "right", minWidth: 120 }}>
                     <div style={{ fontWeight: 700 }}>
                       {formatCop(loggedHours * u.hourlyRateCop)}
                     </div>
-                    <div style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
+                    <div style={{ fontSize: 11, color: "var(--muted)" }}>
                       {formatCop(u.hourlyRateCop)}/h
                     </div>
                   </div>
                 ) : (
-                  <span className="pill pill-slate">
-                    {assignedTasks.length} tareas
-                  </span>
+                  <span className="pill pill-slate">{assignedTasks.length} tareas</span>
                 )}
               </div>
             );
           })}
         </div>
-      </div>
+      )}
     </div>
   );
 }

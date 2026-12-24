@@ -128,7 +128,7 @@ export function Topbar({
                 className={`pnav-btn ${activeSection === "event-workspace" ? "active" : ""}`}
                 onClick={() => setActiveSection("event-workspace")}
               >
-                <FolderKanban size={15} /> Eventos & Flujos
+                <FolderKanban size={15} /> Eventos
               </button>
             </>
           ) : null}
@@ -148,7 +148,7 @@ export function Topbar({
             className={`pnav-btn ${activeSection === "vendors-hub" ? "active" : ""}`}
             onClick={() => setActiveSection("vendors-hub")}
           >
-            <Truck size={15} /> Proveedores & Pagos
+            <Truck size={15} /> Proveedores
           </button>
         </nav>
       </div>

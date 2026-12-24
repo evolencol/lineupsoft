@@ -860,17 +860,121 @@ h4 {
 }
 
 /* ============================================================================
-   ECHORA 12-COLUMN DASHBOARD BENTO (.echora-home)
+   MODULARIDAD LIMPIA: ENCABEZADOS, SUB-TABS Y DESPLIEGUE PROGRESIVO
+   ============================================================================ */
+.module-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.module-header h1 {
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.module-header p {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.module-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 11px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.subtab:hover {
+  color: var(--ink);
+}
+
+.subtab.active {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 3px 10px -4px rgba(16, 33, 42, 0.18);
+}
+
+.subtab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--card-3);
+  color: var(--ink-2);
+}
+
+.subtab.active .subtab-count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.subtab-count.warn {
+  background: var(--h3);
+  color: var(--hi3);
+}
+
+.module-stack {
+  display: grid;
+  gap: 18px;
+}
+
+/* ============================================================================
+   ECHORA 12-COLUMN DASHBOARD BENTO (.echora-home) — VERSIÓN ESPACIADA Y LIMPIA
    ============================================================================ */
 .echora-home {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: 18px;
   grid-template-areas:
     "hello hello hello hello add add b1 b1 b2 b2 b3 b3"
-    "notes notes notes notes asg asg asg asg wk wk wk wk"
-    "tt tt tt tt tt pro pro pro rings rings rings rings"
-    "tt tt tt tt tt pro pro pro inv inv inv inv";
+    "tt tt tt tt tt tt tt pro pro pro pro pro"
+    "rings rings rings rings rings rings rings rings inv inv inv inv";
+}
+
+.echora-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+}
+
+@media (max-width: 1080px) {
+  .echora-two-col {
+    grid-template-columns: 1fr;
+  }
 }
 
 .area-hello { grid-area: hello; }
@@ -885,6 +989,31 @@ h4 {
 .area-pro   { grid-area: pro; }
 .area-rings { grid-area: rings; }
 .area-inv   { grid-area: inv; }
+
+/* Vendor summary row with expandable 5-doc checklist */
+.vendor-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.vendor-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.empty-state-clean {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
 
 /* Marching Dashed Add Tile (.addtile) */
 .addtile {
@@ -1595,10 +1724,8 @@ h4 {
     grid-template-areas:
       "hello hello hello hello add add"
       "b1 b1 b2 b2 b3 b3"
-      "notes notes notes asg asg asg"
-      "wk wk wk rings rings rings"
       "tt tt tt tt pro pro"
-      "inv inv inv inv inv inv";
+      "rings rings rings inv inv inv";
   }
   .form-grid-quick-task {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1621,9 +1748,6 @@ h4 {
       "hello hello"
       "add b1"
       "b2 b3"
-      "notes notes"
-      "asg asg"
-      "wk wk"
       "tt tt"
       "rings rings"
       "pro pro"
@@ -1689,9 +1813,6 @@ h4 {
       "b3"
       "tt"
       "rings"
-      "asg"
-      "wk"
-      "notes"
       "pro"
       "inv";
   }

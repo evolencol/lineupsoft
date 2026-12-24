@@ -22,6 +22,7 @@ export function TemplatesAndIntakeView() {
     pushToast,
   } = useLineUp();
 
+  const [tab, setTab] = useState<"templates" | "intake">("templates");
   const [reqEventId, setReqEventId] = useState(visibleEvents[0]?.id || "");
   const [requesterName, setRequesterName] = useState("Área Comercial Line Up");
   const [reqDept, setReqDept] = useState<FolderCategory>(
@@ -74,17 +75,33 @@ export function TemplatesAndIntakeView() {
   };
 
   return (
-    <div style={{ display: "grid", gap: 22 }}>
-      {/* Plantillas en 1 Clic (Sección 4.B) */}
-      <div>
-        <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.025em" }}>
-          Plantillas Maestras de Eventos (Clonación en 1 Clic)
-        </h1>
-        <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 14 }}>
-          Estandariza la operación de Line Up clonando fases, tareas, aprobaciones y distribución
-          presupuestal en segundos.
-        </p>
+    <div className="module-stack">
+      <div className="module-header" style={{ marginBottom: 0 }}>
+        <div>
+          <h1>Plantillas e Intake</h1>
+          <p>Clona eventos base en 1 clic o radica solicitudes operativas.</p>
+        </div>
 
+        <div className="subtabs" role="tablist">
+          <button
+            type="button"
+            className={`subtab ${tab === "templates" ? "active" : ""}`}
+            onClick={() => setTab("templates")}
+          >
+            <CopyPlus size={14} /> Plantillas
+            <span className="subtab-count">{templates.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${tab === "intake" ? "active" : ""}`}
+            onClick={() => setTab("intake")}
+          >
+            <FileInput size={14} /> Solicitud Intake
+          </button>
+        </div>
+      </div>
+
+      {tab === "templates" ? (
         <div className="grid-auto-cards">
           {templates.map((tpl) => (
             <div
@@ -94,216 +111,216 @@ export function TemplatesAndIntakeView() {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: 12,
+                gap: 14,
               }}
             >
               <div>
-                <span className="pill pill-brand" style={{ marginBottom: 8 }}>
+                <span className="pill pill-brand" style={{ marginBottom: 10 }}>
                   <Sparkles size={12} /> {tpl.category}
                 </span>
-                <h3 style={{ fontSize: 16, fontWeight: 800, marginBottom: 5 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>
                   {tpl.name}
                 </h3>
-                <p style={{ fontSize: 12.5, color: "var(--text-secondary)", marginBottom: 10 }}>
+                <p style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 10 }}>
                   {tpl.description}
                 </p>
-                <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                  Incluye <strong>{tpl.phases.length} etapas</strong>,{" "}
-                  <strong>{tpl.tasks.length} tareas base</strong> y{" "}
-                  <strong>{tpl.budgetCategories.length} rubros</strong>
-                  {permissions.canViewCosts
-                    ? ` (Base sugerida: ${formatCop(tpl.defaultBudgetCop)})`
-                    : ""}
-                  .
+                <div style={{ fontSize: 12, color: "var(--ink-2)" }}>
+                  {tpl.phases.length} etapas · {tpl.tasks.length} tareas base
+                  {permissions.canViewCosts ? ` · ${formatCop(tpl.defaultBudgetCop)}` : ""}
                 </div>
               </div>
 
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary btn-sm"
                 disabled={!permissions.canCreateEdit}
                 onClick={() => handleCloneTemplateOneClick(tpl.id)}
               >
-                <CopyPlus size={15} /> Clonar Evento desde Plantilla
+                <CopyPlus size={14} /> Clonar plantilla
               </button>
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Formulario de Solicitud (Intake — Sección 4.C) */}
-      <div className="card card-padded">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-            marginBottom: 14,
-          }}
-        >
-          <div>
-            <h2 style={{ fontSize: 17, fontWeight: 800 }}>
-              Formulario de Solicitudes Operativas (Intake Automático)
-            </h2>
-            <p style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-              Cualquier área puede radicar requerimientos (piezas gráficas, compras, permisos,
-              contrataciones) que se convierten automáticamente en tareas asignadas.
-            </p>
+      ) : (
+        <div className="card card-padded module-stack">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }}>
+            <div style={{ fontSize: 13.5, color: "var(--muted)" }}>
+              Las solicitudes se convierten automáticamente en tareas asignadas.
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  navigator.clipboard.writeText(window.location.href);
+                }
+                pushToast({
+                  type: "info",
+                  title: "Enlace del formulario Intake copiado",
+                });
+              }}
+            >
+              <Link2 size={14} /> Copiar enlace
+            </button>
           </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => {
-              if (typeof navigator !== "undefined" && navigator.clipboard) {
-                navigator.clipboard.writeText(window.location.href);
-              }
-              pushToast({
-                type: "info",
-                title: "Enlace del formulario Intake copiado",
-              });
-            }}
-          >
-            <Link2 size={14} /> Copiar enlace formulario
-          </button>
-        </div>
 
-        <form onSubmit={handleIntakeSubmit} style={{ display: "grid", gap: 12 }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-              gap: 12,
-            }}
-          >
-            <div>
-              <label className="field-label">Evento destino *</label>
-              <select
-                className="select"
-                value={reqEventId || visibleEvents[0]?.id || ""}
-                onChange={(e) => setReqEventId(e.target.value)}
-              >
-                {visibleEvents.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
-                    {ev.code} — {ev.name}
-                  </option>
-                ))}
-              </select>
+          <form onSubmit={handleIntakeSubmit} style={{ display: "grid", gap: 14 }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                gap: 12,
+              }}
+            >
+              <div>
+                <label className="field-label">Evento destino *</label>
+                <select
+                  className="select"
+                  value={reqEventId || visibleEvents[0]?.id || ""}
+                  onChange={(e) => setReqEventId(e.target.value)}
+                >
+                  {visibleEvents.map((ev) => (
+                    <option key={ev.id} value={ev.id}>
+                      {ev.code} — {ev.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="field-label">Área responsable *</label>
+                <select
+                  className="select"
+                  value={reqDept}
+                  onChange={(e) => setReqDept(e.target.value as FolderCategory)}
+                >
+                  {EVENT_FOLDER_CATEGORIES.map((fc) => (
+                    <option key={fc} value={fc}>
+                      {fc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="field-label">Solicitante *</label>
+                <input
+                  type="text"
+                  required
+                  className="input"
+                  value={requesterName}
+                  onChange={(e) => setRequesterName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="field-label">Prioridad y fecha *</label>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <select
+                    className="select"
+                    value={reqPriority}
+                    onChange={(e) => setReqPriority(e.target.value as PriorityLevel)}
+                  >
+                    {PRIORITY_LEVELS.map((pr) => (
+                      <option key={pr} value={pr}>
+                        {pr}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="date"
+                    required
+                    className="input"
+                    value={reqDate}
+                    onChange={(e) => setReqDate(e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
             <div>
-              <label className="field-label">Carpeta / Área responsable *</label>
-              <select
-                className="select"
-                value={reqDept}
-                onChange={(e) => setReqDept(e.target.value as FolderCategory)}
-              >
-                {EVENT_FOLDER_CATEGORIES.map((fc) => (
-                  <option key={fc} value={fc}>
-                    {fc}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="field-label">Solicitante *</label>
+              <label className="field-label">Título del requerimiento *</label>
               <input
                 type="text"
                 required
                 className="input"
-                value={requesterName}
-                onChange={(e) => setRequesterName(e.target.value)}
+                placeholder="Ej. Diseñar backing de prensa 4x2.5m"
+                value={reqTitle}
+                onChange={(e) => setReqTitle(e.target.value)}
               />
             </div>
 
             <div>
-              <label className="field-label">Prioridad & Fecha requerida *</label>
-              <div style={{ display: "flex", gap: 6 }}>
-                <select
-                  className="select"
-                  value={reqPriority}
-                  onChange={(e) =>
-                    setReqPriority(e.target.value as PriorityLevel)
-                  }
-                >
-                  {PRIORITY_LEVELS.map((pr) => (
-                    <option key={pr} value={pr}>
-                      {pr}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="date"
-                  required
-                  className="input"
-                  value={reqDate}
-                  onChange={(e) => setReqDate(e.target.value)}
-                />
-              </div>
+              <label className="field-label">Especificaciones</label>
+              <textarea
+                className="textarea"
+                placeholder="Medidas, formatos, contactos o referencias..."
+                value={reqDesc}
+                onChange={(e) => setReqDesc(e.target.value)}
+              />
             </div>
-          </div>
 
-          <div>
-            <label className="field-label">Título del requerimiento *</label>
-            <input
-              type="text"
-              required
-              className="input"
-              placeholder="Ej. Diseñar backing de prensa 4x2.5m con logos actualizados de patrocinadores"
-              value={reqTitle}
-              onChange={(e) => setReqTitle(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="field-label">Especificaciones y entregables esperados</label>
-            <textarea
-              className="textarea"
-              placeholder="Incluye medidas, formatos, contactos o referencias..."
-              value={reqDesc}
-              onChange={(e) => setReqDesc(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <button type="submit" className="btn btn-primary">
-              <FileInput size={15} /> Enviar Solicitud y Crear Tarea Automática
-            </button>
-          </div>
-        </form>
-      </div>
+            <div>
+              <button type="submit" className="btn btn-primary">
+                <FileInput size={15} /> Enviar solicitud
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
 
 export function AutomationsBoardView() {
   const { automations, toggleAutomation, permissions } = useLineUp();
+  const [filter, setFilter] = useState<"all" | "active" | "paused">("all");
+
+  const filtered = automations.filter((r) =>
+    filter === "active" ? r.enabled : filter === "paused" ? !r.enabled : true
+  );
+  const activeCount = automations.filter((r) => r.enabled).length;
 
   return (
-    <div>
-      <div style={{ marginBottom: 18 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.025em" }}>
-          Motor de Automatizaciones de Flujo (Disparador → Acción)
-        </h1>
-        <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-          Las 10 reglas automáticas definidas en la Sección 6.1 del levantamiento de Line Up
-          Entretenimiento operando en tiempo real sobre eventos, tareas, gastos y pagos.
-        </p>
+    <div className="module-stack">
+      <div className="module-header" style={{ marginBottom: 0 }}>
+        <div>
+          <h1>Automatizaciones</h1>
+          <p>Reglas activas entre eventos, tareas, gastos y pagos.</p>
+        </div>
+        <div className="subtabs">
+          <button
+            type="button"
+            className={`subtab ${filter === "all" ? "active" : ""}`}
+            onClick={() => setFilter("all")}
+          >
+            Todas <span className="subtab-count">{automations.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${filter === "active" ? "active" : ""}`}
+            onClick={() => setFilter("active")}
+          >
+            Activas <span className="subtab-count">{activeCount}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${filter === "paused" ? "active" : ""}`}
+            onClick={() => setFilter("paused")}
+          >
+            Pausadas
+          </button>
+        </div>
       </div>
 
       <div className="grid-auto-cards">
-        {automations.map((rule) => (
+        {filtered.map((rule) => (
           <div
             key={rule.id}
             className="card card-padded"
             style={{
-              opacity: rule.enabled ? 1 : 0.62,
+              opacity: rule.enabled ? 1 : 0.65,
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              gap: 10,
+              gap: 12,
             }}
           >
             <div>
@@ -312,7 +329,7 @@ export function AutomationsBoardView() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  marginBottom: 8,
+                  marginBottom: 10,
                 }}
               >
                 <span className="pill pill-brand">
@@ -324,7 +341,7 @@ export function AutomationsBoardView() {
                     alignItems: "center",
                     gap: 6,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: "pointer",
                   }}
                 >
@@ -337,34 +354,21 @@ export function AutomationsBoardView() {
                   {rule.enabled ? "Activa" : "Pausada"}
                 </label>
               </div>
-
-              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)" }}>
-                CUANDO OCURRA ESTO (TRIGGER):
-              </div>
-              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 6 }}>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>
                 {rule.trigger}
               </div>
-
-              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)" }}>
-                EL SISTEMA EJECUTA (ACCIÓN):
-              </div>
-              <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                {rule.action}
-              </div>
+              <div style={{ fontSize: 12.5, color: "var(--muted)" }}>{rule.action}</div>
             </div>
 
             <div
               style={{
-                paddingTop: 8,
-                borderTop: "1px solid var(--border-subtle)",
+                paddingTop: 10,
+                borderTop: "1px solid var(--line)",
                 fontSize: 11.5,
-                color: "var(--text-muted)",
-                display: "flex",
-                justifyContent: "space-between",
+                color: "var(--muted)",
               }}
             >
-              <span>Prioridad MVP</span>
-              <span className="mono">{rule.executionsCount} ejecuciones registradas</span>
+              <span className="mono">{rule.executionsCount}</span> ejecuciones
             </div>
           </div>
         ))}

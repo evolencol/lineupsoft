@@ -1,16 +1,12 @@
 "use client";
 
-import React from "react";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Play,
-  ShieldAlert,
-} from "lucide-react";
+import React, { useState } from "react";
+import { AlertCircle, CheckCircle2, Clock, Play, ShieldAlert } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { formatCop, formatDateShort, getTaskSla } from "@/lib/formatters";
 import { TASK_STATUSES, TaskItem, TaskStatus } from "@/types/lineup";
+
+type MyWorkTab = "pending" | "overdue" | "upcoming" | "completed" | "approvals";
 
 export function MyWorkView() {
   const {
@@ -33,6 +29,8 @@ export function MyWorkView() {
     setActiveEventTab,
   } = useLineUp();
 
+  const [tab, setTab] = useState<MyWorkTab>("pending");
+
   if (!currentUser) return null;
 
   const myTasks = visibleTasks.filter((t) =>
@@ -45,12 +43,10 @@ export function MyWorkView() {
   const completed = myTasks.filter(
     (t) => t.status === "Completada" || t.status === "Cancelada"
   );
-
   const myLoggedHours = timeEntries
     .filter((tm) => tm.userId === currentUser.id)
     .reduce((acc, tm) => acc + tm.hours, 0);
 
-  // Bandeja de aprobaciones según rol
   const pendingEventApprovals = permissions.canApproveEvents
     ? visibleEvents.filter((e) => e.status === "En evaluación")
     : [];
@@ -66,6 +62,12 @@ export function MyWorkView() {
     ? payments.filter((p) => !p.taxReviewed)
     : [];
 
+  const approvalsCount =
+    pendingEventApprovals.length +
+    pendingExpenseApprovals.length +
+    pendingTaskReviews.length +
+    pendingTaxReviews.length;
+
   const renderTaskRow = (task: TaskItem) => {
     const ev = visibleEvents.find((e) => e.id === task.eventId);
     const sla = getTaskSla(task);
@@ -80,15 +82,15 @@ export function MyWorkView() {
           alignItems: "center",
           justifyContent: "space-between",
           gap: 10,
-          padding: "11px 14px",
-          borderBottom: "1px solid var(--border-subtle)",
+          padding: "13px 16px",
+          borderBottom: "1px solid var(--line)",
         }}
       >
         <div
-          style={{ flex: 1, minWidth: 240, cursor: "pointer" }}
+          style={{ flex: 1, minWidth: 220, cursor: "pointer" }}
           onClick={() => setSelectedTaskId(task.id)}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 3 }}>
             <span className="pill pill-slate mono" style={{ fontSize: 10.5 }}>
               {ev?.code}
             </span>
@@ -105,21 +107,17 @@ export function MyWorkView() {
             >
               {sla.label}
             </span>
-            <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-              {task.folderCategory}
-            </span>
           </div>
           <div style={{ fontWeight: 700, fontSize: 13.5 }}>{task.title}</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-            Entrega: <strong>{formatDateShort(task.dueDate)}</strong>
+          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+            {formatDateShort(task.dueDate)}
           </span>
-
           <select
             className="select"
-            style={{ width: 138, padding: "5px 8px", fontSize: 12 }}
+            style={{ width: 132, padding: "5px 8px", fontSize: 12 }}
             value={task.status}
             onChange={(e) =>
               updateTask(task.id, { status: e.target.value as TaskStatus })
@@ -131,12 +129,10 @@ export function MyWorkView() {
               </option>
             ))}
           </select>
-
           <button
             type="button"
             className={`btn btn-sm ${isRunning ? "btn-danger" : "btn-subtle"}`}
             onClick={() => startTimer(task.id)}
-            title="Iniciar cronómetro en esta tarea"
           >
             <Play size={12} /> {task.loggedHours}h
           </button>
@@ -145,234 +141,190 @@ export function MyWorkView() {
     );
   };
 
-  return (
-    <div>
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          marginBottom: 18,
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.025em" }}>
-            Mi Trabajo · {currentUser.fullName}
-          </h1>
-          <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-            Bandeja personal unificada con tus entregas urgentes, vencidas, próximas y
-            aprobaciones asignadas.
-          </p>
-        </div>
+  const activeList =
+    tab === "overdue"
+      ? overdue
+      : tab === "upcoming"
+      ? upcoming
+      : tab === "completed"
+      ? completed
+      : [...overdue, ...dueSoon, ...upcoming];
 
-        <div style={{ display: "flex", gap: 10 }}>
-          <span className="pill pill-coral">
-            <AlertCircle size={13} /> {overdue.length} atrasadas
-          </span>
-          <span className="pill pill-amber">
-            <Clock size={13} /> {dueSoon.length} vencen pronto
-          </span>
-          <span className="pill pill-brand mono">
-            {myLoggedHours.toFixed(1)} h registradas
-          </span>
+  return (
+    <div className="module-stack">
+      <div className="module-header" style={{ marginBottom: 0 }}>
+        <div>
+          <h1>Mi Trabajo · {currentUser.fullName.split(" ")[0]}</h1>
+          <p>Bandeja personal organizada por prioridad y aprobaciones.</p>
+        </div>
+        <span className="pill pill-brand mono">{myLoggedHours.toFixed(1)} h registradas</span>
+      </div>
+
+      <div className="module-toolbar" style={{ marginBottom: 0 }}>
+        <div className="subtabs" role="tablist" aria-label="Bandejas de mi trabajo">
+          <button
+            type="button"
+            className={`subtab ${tab === "pending" ? "active" : ""}`}
+            onClick={() => setTab("pending")}
+          >
+            Activas
+            <span className="subtab-count">
+              {overdue.length + dueSoon.length + upcoming.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${tab === "overdue" ? "active" : ""}`}
+            onClick={() => setTab("overdue")}
+          >
+            <AlertCircle size={13} /> Atrasadas
+            {overdue.length > 0 ? (
+              <span className="subtab-count warn">{overdue.length}</span>
+            ) : null}
+          </button>
+          <button
+            type="button"
+            className={`subtab ${tab === "upcoming" ? "active" : ""}`}
+            onClick={() => setTab("upcoming")}
+          >
+            <Clock size={13} /> Próximas
+            <span className="subtab-count">{upcoming.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${tab === "completed" ? "active" : ""}`}
+            onClick={() => setTab("completed")}
+          >
+            <CheckCircle2 size={13} /> Completadas
+            <span className="subtab-count">{completed.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`subtab ${tab === "approvals" ? "active" : ""}`}
+            onClick={() => setTab("approvals")}
+          >
+            <ShieldAlert size={13} /> Aprobaciones
+            {approvalsCount > 0 ? (
+              <span className="subtab-count warn">{approvalsCount}</span>
+            ) : null}
+          </button>
         </div>
       </div>
 
-      {/* Bandeja de Aprobaciones y Revisiones por Rol */}
-      {pendingEventApprovals.length +
-        pendingExpenseApprovals.length +
-        pendingTaskReviews.length +
-        pendingTaxReviews.length >
-      0 ? (
-        <div
-          className="card"
-          style={{
-            marginBottom: 18,
-            borderLeft: "4px solid var(--brand-primary)",
-          }}
-        >
-          <div
-            style={{
-              padding: "12px 16px",
-              borderBottom: "1px solid var(--border-subtle)",
-              fontWeight: 800,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}
-          >
-            <ShieldAlert size={16} style={{ color: "var(--brand-primary)" }} />
-            <span>Mis Decisiones y Revisiones Pendientes</span>
-          </div>
-
-          <div style={{ padding: "10px 16px", display: "grid", gap: 8 }}>
-            {pendingEventApprovals.map((ev) => (
-              <div
-                key={ev.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                }}
-              >
-                <span style={{ fontSize: 13 }}>
-                  <strong>[Aprobar Evento]</strong> {ev.code} — {ev.name}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => updateEventStatus(ev.id, "Aprobado")}
+      {tab === "approvals" ? (
+        <div className="card card-padded module-stack" style={{ gap: 10 }}>
+          {approvalsCount === 0 ? (
+            <div className="empty-state-clean">No tienes aprobaciones pendientes.</div>
+          ) : (
+            <>
+              {pendingEventApprovals.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="tt-item"
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
                 >
-                  Autorizar Evento
-                </button>
-              </div>
-            ))}
-
-            {pendingExpenseApprovals.map((exp) => (
-              <div
-                key={exp.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                }}
-              >
-                <span style={{ fontSize: 13 }}>
-                  <strong>[Autorizar Sobrecosto]</strong> {exp.description} (
-                  <span className="mono">{formatCop(exp.amountCop)}</span>)
-                </span>
-                <div style={{ display: "flex", gap: 6 }}>
+                  <span style={{ fontSize: 13.5 }}>
+                    <strong>Aprobar evento:</strong> {ev.code} — {ev.name}
+                  </span>
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    onClick={() => decideOverBudgetExpense(exp.id, "Aprobado")}
+                    onClick={() => updateEventStatus(ev.id, "Aprobado")}
                   >
-                    Aprobar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-sm"
-                    onClick={() => decideOverBudgetExpense(exp.id, "Rechazado")}
-                  >
-                    Rechazar
+                    Autorizar
                   </button>
                 </div>
-              </div>
-            ))}
-
-            {pendingTaskReviews.map((tsk) => (
-              <div
-                key={tsk.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                }}
-              >
-                <span style={{ fontSize: 13 }}>
-                  <strong>[Firmar Entregable]</strong> {tsk.title}
-                </span>
-                <div style={{ display: "flex", gap: 6 }}>
+              ))}
+              {pendingExpenseApprovals.map((exp) => (
+                <div
+                  key={exp.id}
+                  className="tt-item"
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
+                >
+                  <span style={{ fontSize: 13.5 }}>
+                    <strong>Sobrecosto:</strong> {exp.description} (
+                    <span className="mono">{formatCop(exp.amountCop)}</span>)
+                  </span>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => decideOverBudgetExpense(exp.id, "Aprobado")}
+                    >
+                      Aprobar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => decideOverBudgetExpense(exp.id, "Rechazado")}
+                    >
+                      Rechazar
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {pendingTaskReviews.map((tsk) => (
+                <div
+                  key={tsk.id}
+                  className="tt-item"
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
+                >
+                  <span style={{ fontSize: 13.5 }}>
+                    <strong>Revisar entregable:</strong> {tsk.title}
+                  </span>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setSelectedTaskId(tsk.id)}
+                    >
+                      Ver
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => approveTaskDeliverable(tsk.id)}
+                    >
+                      Completar
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {pendingTaxReviews.map((pay) => (
+                <div
+                  key={pay.id}
+                  className="tt-item"
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
+                >
+                  <span style={{ fontSize: 13.5 }}>
+                    <strong>Retenciones:</strong> {pay.beneficiaryName} (
+                    <span className="mono">{formatCop(pay.grossAmountCop)}</span>)
+                  </span>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setSelectedTaskId(tsk.id)}
+                    onClick={() => {
+                      setSelectedEventId(pay.eventId);
+                      setActiveSection("event-workspace");
+                      setActiveEventTab("vendors");
+                    }}
                   >
-                    Inspeccionar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => approveTaskDeliverable(tsk.id)}
-                  >
-                    <CheckCircle2 size={13} /> Firmar y Completar
+                    Revisar
                   </button>
                 </div>
-              </div>
-            ))}
-
-            {pendingTaxReviews.map((pay) => (
-              <div
-                key={pay.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                }}
-              >
-                <span style={{ fontSize: 13 }}>
-                  <strong>[Revisión Retenciones]</strong> Pago a {pay.beneficiaryName} (
-                  <span className="mono">{formatCop(pay.grossAmountCop)}</span>)
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setSelectedEventId(pay.eventId);
-                    setActiveSection("event-workspace");
-                    setActiveEventTab("vendors");
-                  }}
-                >
-                  Ir a Soportes & Retenciones
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Secciones de Tareas */}
-      {[
-        {
-          title: "1. Vencidas / Atrasadas (Prioridad Máxima)",
-          items: overdue,
-          accent: "var(--accent-coral)",
-        },
-        {
-          title: "2. Para Hoy y Próximos 3 Días",
-          items: dueSoon,
-          accent: "var(--accent-amber)",
-        },
-        {
-          title: "3. Próximas Entregas Programadas",
-          items: upcoming,
-          accent: "var(--accent-blue)",
-        },
-        {
-          title: "4. Completadas",
-          items: completed,
-          accent: "var(--accent-emerald)",
-        },
-      ].map((group) => (
-        <div key={group.title} className="card" style={{ marginBottom: 14 }}>
-          <div
-            style={{
-              padding: "11px 16px",
-              borderBottom: "1px solid var(--border-subtle)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              borderLeft: `4px solid ${group.accent}`,
-            }}
-          >
-            <span style={{ fontWeight: 800, fontSize: 13.5 }}>{group.title}</span>
-            <span className="pill pill-slate">{group.items.length}</span>
-          </div>
-          {group.items.length === 0 ? (
-            <div style={{ padding: "14px 16px", fontSize: 12.5, color: "var(--text-muted)" }}>
-              Sin tareas en esta bandeja.
-            </div>
-          ) : (
-            group.items.map(renderTaskRow)
+              ))}
+            </>
           )}
         </div>
-      ))}
+      ) : (
+        <div className="card">
+          {activeList.length === 0 ? (
+            <div className="empty-state-clean">Sin tareas en esta bandeja.</div>
+          ) : (
+            activeList.map(renderTaskRow)
+          )}
+        </div>
+      )}
     </div>
   );
 }

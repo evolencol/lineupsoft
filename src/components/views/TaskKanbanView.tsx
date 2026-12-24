@@ -4,7 +4,13 @@ import React, { useState } from "react";
 import { CheckSquare, Clock, Paperclip } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { formatDateShort, getTaskSla } from "@/lib/formatters";
-import { TASK_STATUSES, TaskItem, TaskStatus } from "@/types/lineup";
+import {
+  EVENT_FOLDER_CATEGORIES,
+  FolderCategory,
+  TASK_STATUSES,
+  TaskItem,
+  TaskStatus,
+} from "@/types/lineup";
 
 const COLUMN_COLORS: Record<TaskStatus, string> = {
   Pendiente: "hsl(215, 16%, 52%)",
@@ -16,7 +22,14 @@ const COLUMN_COLORS: Record<TaskStatus, string> = {
 };
 
 export function TaskKanbanView({ tasks }: { tasks: TaskItem[] }) {
-  const { users, updateTask, setSelectedTaskId, permissions } = useLineUp();
+  const {
+    users,
+    updateTask,
+    setSelectedTaskId,
+    permissions,
+    selectedFolderFilter,
+    setSelectedFolderFilter,
+  } = useLineUp();
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<TaskStatus | null>(null);
 
@@ -30,15 +43,27 @@ export function TaskKanbanView({ tasks }: { tasks: TaskItem[] }) {
 
   return (
     <div>
-      <div
-        style={{
-          fontSize: 12.5,
-          color: "var(--text-secondary)",
-          marginBottom: 10,
-        }}
-      >
-        Arrastra y suelta tarjetas entre estados (Drag & Drop) o haz clic en una tarjeta para
-        abrir subtareas, adjuntos, comentarios y firma de entregables.
+      <div className="module-toolbar">
+        <select
+          className="select"
+          style={{ width: 205, padding: "6px 10px", fontSize: 12.5 }}
+          value={selectedFolderFilter}
+          onChange={(e) =>
+            setSelectedFolderFilter(e.target.value as FolderCategory | "Todas")
+          }
+          aria-label="Filtrar carpeta"
+        >
+          <option value="Todas">Todas las carpetas</option>
+          {EVENT_FOLDER_CATEGORIES.map((fc) => (
+            <option key={fc} value={fc}>
+              {fc}
+            </option>
+          ))}
+        </select>
+
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          Arrastra tarjetas entre columnas para cambiar estado.
+        </span>
       </div>
 
       <div className="kanban-board">

@@ -45,6 +45,8 @@ export function TaskListView({
     users,
     comments,
     permissions,
+    selectedFolderFilter,
+    setSelectedFolderFilter,
     createTask,
     updateTask,
     setSelectedTaskId,
@@ -54,6 +56,7 @@ export function TaskListView({
   const [groupBy, setGroupBy] = useState<"phase" | "status" | "priority" | "assignee">(
     "phase"
   );
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [quickTitle, setQuickTitle] = useState("");
   const [quickAssignee, setQuickAssignee] = useState(users[2]?.id || users[0]?.id || "");
   const [quickDueDate, setQuickDueDate] = useState("2026-12-30");
@@ -78,6 +81,7 @@ export function TaskListView({
     });
     if (created) {
       setQuickTitle("");
+      setShowQuickAdd(false);
     }
   };
 
@@ -144,56 +148,66 @@ export function TaskListView({
 
   return (
     <div>
-      {/* Barra de controles y creación rápida (con validación Regla 5.3.2) */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-secondary)" }}>
-            Agrupar filas por:
-          </span>
-          {(
-            [
-              { id: "phase", label: "Etapa del Evento" },
-              { id: "status", label: "Estado" },
-              { id: "assignee", label: "Responsable" },
-              { id: "priority", label: "Prioridad" },
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setGroupBy(opt.id)}
-              className={`btn btn-sm ${
-                groupBy === opt.id ? "btn-primary" : "btn-secondary"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+      {/* Toolbar limpia con agrupación, filtro de carpeta y botón desplegable */}
+      <div className="module-toolbar">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <select
+            className="select"
+            style={{ width: 170, padding: "6px 10px", fontSize: 12.5 }}
+            value={groupBy}
+            onChange={(e) =>
+              setGroupBy(e.target.value as "phase" | "status" | "priority" | "assignee")
+            }
+            aria-label="Agrupar por"
+          >
+            <option value="phase">Agrupar: Etapa</option>
+            <option value="status">Agrupar: Estado</option>
+            <option value="assignee">Agrupar: Responsable</option>
+            <option value="priority">Agrupar: Prioridad</option>
+          </select>
+
+          <select
+            className="select"
+            style={{ width: 205, padding: "6px 10px", fontSize: 12.5 }}
+            value={selectedFolderFilter}
+            onChange={(e) =>
+              setSelectedFolderFilter(e.target.value as FolderCategory | "Todas")
+            }
+            aria-label="Filtrar carpeta"
+          >
+            <option value="Todas">Todas las carpetas</option>
+            {EVENT_FOLDER_CATEGORIES.map((fc) => (
+              <option key={fc} value={fc}>
+                {fc}
+              </option>
+            ))}
+          </select>
         </div>
+
+        {permissions.canCreateEdit ? (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => setShowQuickAdd((v) => !v)}
+          >
+            <Plus size={14} /> {showQuickAdd ? "Cerrar" : "Nueva tarea"}
+          </button>
+        ) : null}
       </div>
 
-      {permissions.canCreateEdit ? (
+      {permissions.canCreateEdit && showQuickAdd ? (
         <form
           onSubmit={handleQuickAdd}
           className="card form-grid-quick-task"
           style={{
-            padding: 12,
+            padding: 14,
             marginBottom: 16,
           }}
         >
           <input
             type="text"
             className="input"
-            placeholder="+ Nueva tarea del evento (Regla 5.3.2: requiere responsable y fecha)..."
+            placeholder="Título de la nueva tarea..."
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
             required

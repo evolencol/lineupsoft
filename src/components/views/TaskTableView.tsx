@@ -6,6 +6,8 @@ import { useLineUp } from "@/context/LineUpContext";
 import { downloadCsvFile } from "@/lib/formatters";
 import {
   CustomFieldType,
+  EVENT_FOLDER_CATEGORIES,
+  FolderCategory,
   PRIORITY_LEVELS,
   PriorityLevel,
   TASK_STATUSES,
@@ -24,6 +26,8 @@ export function TaskTableView({
     users,
     customFields,
     permissions,
+    selectedFolderFilter,
+    setSelectedFolderFilter,
     updateTask,
     addCustomField,
     updateTaskCustomValue,
@@ -104,36 +108,42 @@ export function TaskTableView({
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          marginBottom: 12,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-secondary)" }}>
-            Edición rápida tipo Hoja de Cálculo · Filtrar estado:
-          </span>
+      <div className="module-toolbar">
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
           <select
             className="select"
-            style={{ width: 155, padding: "5px 9px" }}
+            style={{ width: 165, padding: "6px 10px", fontSize: 12.5 }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filtrar estado"
           >
-            <option value="ALL">Todos ({tasks.length})</option>
+            <option value="ALL">Estado: Todos ({tasks.length})</option>
             {TASK_STATUSES.map((st) => (
               <option key={st} value={st}>
                 {st}
               </option>
             ))}
           </select>
+
+          <select
+            className="select"
+            style={{ width: 200, padding: "6px 10px", fontSize: 12.5 }}
+            value={selectedFolderFilter}
+            onChange={(e) =>
+              setSelectedFolderFilter(e.target.value as FolderCategory | "Todas")
+            }
+            aria-label="Filtrar carpeta"
+          >
+            <option value="Todas">Todas las carpetas</option>
+            {EVENT_FOLDER_CATEGORIES.map((fc) => (
+              <option key={fc} value={fc}>
+                {fc}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {permissions.canManageCustomFields ? (
             <button
               type="button"
@@ -141,7 +151,7 @@ export function TaskTableView({
               className="btn btn-secondary btn-sm"
               onClick={() => setShowNewFieldForm((v) => !v)}
             >
-              <Columns3 size={14} /> + Columna Personalizada (Sin programar)
+              <Columns3 size={14} /> Columna personalizada
             </button>
           ) : null}
 
@@ -151,7 +161,7 @@ export function TaskTableView({
               className="btn btn-secondary btn-sm"
               onClick={handleExportTableCsv}
             >
-              <Download size={14} /> Exportar Hoja (.csv / Excel)
+              <Download size={14} /> Exportar .csv
             </button>
           ) : null}
         </div>
