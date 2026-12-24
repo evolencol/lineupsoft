@@ -211,9 +211,12 @@ export function VendorsPaymentsView({
                       </div>
                     </div>
 
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                    <div
+                      className="vendor-card-actions"
+                      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}
+                    >
                       {permissions.canViewCosts || currentUser?.role === "proveedor" ? (
-                        <div style={{ textAlign: "right" }}>
+                        <div className="vendor-card-price" style={{ textAlign: "right" }}>
                           <div className="mono" style={{ fontSize: 15, fontWeight: 700 }}>
                             {formatCop(v.agreedAmountCop)}
                           </div>

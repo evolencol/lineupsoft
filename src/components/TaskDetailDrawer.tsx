@@ -101,7 +101,16 @@ export function TaskDetailDrawer() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="drawer-header">
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 6,
+              minWidth: 0,
+              flex: 1,
+            }}
+          >
             <span className="pill pill-brand mono">{ev?.code}</span>
             <span className="pill pill-slate">{task.folderCategory}</span>
             <span
@@ -117,7 +126,7 @@ export function TaskDetailDrawer() {
             </span>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
             {permissions.canDelete ? (
               <button
                 type="button"
@@ -131,6 +140,7 @@ export function TaskDetailDrawer() {
             <button
               type="button"
               className="icon-btn"
+              aria-label="Cerrar"
               onClick={() => setSelectedTaskId(null)}
             >
               <X size={17} />
@@ -582,20 +592,25 @@ export function TaskDetailDrawer() {
               <div
                 key={att.id}
                 style={{
-                  padding: "7px 10px",
-                  borderRadius: 6,
+                  padding: "8px 10px",
+                  borderRadius: 10,
                   background: "var(--bg-surface-subtle)",
                   fontSize: 12,
                   display: "flex",
+                  flexWrap: "wrap",
                   justifyContent: "space-between",
-                  marginBottom: 5,
+                  alignItems: "center",
+                  gap: "4px 10px",
+                  marginBottom: 6,
                 }}
               >
-                <span>
-                  <Paperclip size={12} style={{ marginRight: 5 }} />
+                <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                  <Paperclip size={12} style={{ marginRight: 5, verticalAlign: "middle" }} />
                   <strong>{att.fileName}</strong> ({att.fileSize})
                 </span>
-                <span style={{ color: "var(--text-muted)" }}>{att.uploadedBy}</span>
+                <span style={{ color: "var(--text-muted)", fontSize: 11.5, flexShrink: 0 }}>
+                  {att.uploadedBy}
+                </span>
               </div>
             ))}
           </div>

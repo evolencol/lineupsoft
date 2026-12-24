@@ -366,7 +366,7 @@ export function Topbar({
                   position: "absolute",
                   right: 0,
                   top: 46,
-                  width: 305,
+                  width: "min(305px, calc(100vw - 24px))",
                   padding: 14,
                   boxShadow: "var(--shadow-lg)",
                   zIndex: 55,

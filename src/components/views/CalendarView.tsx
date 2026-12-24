@@ -168,16 +168,16 @@ export function CalendarView({
               {title}
             </h1>
           ) : null}
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="pill pill-brand">★ Fechas de Evento</span>
-            <span className="pill pill-blue">● Entregas de Tareas</span>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+            <span className="pill pill-brand">★ Eventos</span>
+            <span className="pill pill-blue">● Tareas</span>
             {permissions.canViewCosts ? (
-              <span className="pill pill-amber">$ Pagos Programados</span>
+              <span className="pill pill-amber">$ Pagos</span>
             ) : null}
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
           <button
             type="button"
             className="icon-btn"

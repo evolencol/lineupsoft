@@ -129,10 +129,10 @@ export function TaskTimelineDiagram({
   // Ancho dinámico del lienzo según escala de zoom
   const boardTrackMinWidth =
     scale === "day"
-      ? Math.max(680, totalDays * 44)
+      ? Math.max(560, totalDays * 36)
       : scale === "week"
-      ? Math.max(620, totalDays * 19)
-      : Math.max(520, totalDays * 8);
+      ? Math.max(460, totalDays * 14)
+      : Math.max(360, totalDays * 6);
 
   const getPct = (ms: number) => ((ms - minMs) / spanMs) * 100;
 
@@ -327,7 +327,10 @@ export function TaskTimelineDiagram({
           <div className="empty-state-clean">{emptyMessage}</div>
         ) : (
           <div className="tl-scroll">
-            <div className="tl-board" style={{ minWidth: boardTrackMinWidth + 270 }}>
+            <div
+              className="tl-board"
+              style={{ minWidth: `calc(${boardTrackMinWidth}px + var(--tl-left-w, 270px))` }}
+            >
               {/* Eje temporal superior */}
               <div className="tl-row-grid tl-header-row">
                 <div className="tl-left-sticky">Tarea · Duración</div>

@@ -277,15 +277,17 @@ export function DashboardOverviewTab() {
                 <div
                   style={{
                     display: "flex",
+                    flexWrap: "wrap",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    gap: 12,
+                    gap: 10,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0, flex: "1 1 180px" }}>
                     <button
                       type="button"
                       className={`check-circle ${isDone ? "checked" : ""}`}
+                      style={{ marginTop: 2 }}
                       disabled={!permissions.canCreateEdit}
                       onClick={() =>
                         updateTask(t.id, {
@@ -308,9 +310,6 @@ export function DashboardOverviewTab() {
                           lineHeight: 1.3,
                           textDecoration: isDone ? "line-through" : "none",
                           opacity: isDone ? 0.56 : 1,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: tasksLayout === "list" ? "nowrap" : "normal",
                         }}
                       >
                         {t.title}
@@ -321,7 +320,7 @@ export function DashboardOverviewTab() {
                     </button>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, marginLeft: "auto" }}>
                     <button
                       type="button"
                       className="btn btn-subtle btn-sm"
@@ -390,8 +389,8 @@ export function DashboardOverviewTab() {
         className="area-rings"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 18,
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
+          gap: 14,
         }}
       >
         <div
