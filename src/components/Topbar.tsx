@@ -4,19 +4,26 @@ import React, { useState } from "react";
 import {
   Bell,
   Download,
-  FolderKanban,
-  LayoutGrid,
   LogOut,
   Menu,
   Plus,
   Search,
   Shield,
-  Truck,
-  Wallet,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import { ROLE_MATRIX } from "@/types/lineup";
 import { computeEventProgress, downloadCsvFile } from "@/lib/formatters";
+
+const SECTION_LABELS: Record<string, string> = {
+  dashboard: "Dashboard",
+  "my-work": "Mi Trabajo",
+  "event-workspace": "Eventos",
+  "global-calendar": "Calendario",
+  "finance-hub": "Finanzas",
+  "vendors-hub": "Proveedores",
+  "templates-intake": "Plantillas & Intake",
+  automations: "Automatizaciones",
+};
 
 export function Topbar({
   onToggleMobileSidebar,
@@ -94,64 +101,37 @@ export function Topbar({
 
   return (
     <header className="echora-top no-print">
-      {/* Izquierda: Menú móvil + Pestañas editoriales subrayadas estilo Echora */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+      {/* Izquierda: Botón barra lateral + Logo + Sección actual */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <button
           type="button"
           className="icon-btn"
           onClick={onToggleMobileSidebar}
-          aria-label="Abrir espacios y eventos"
-          title="Espacios, Departamentos y Lista de Eventos"
+          aria-label="Abrir barra lateral"
+          title="Abrir navegación por secciones"
         >
           <Menu size={17} />
         </button>
 
-        <span className="topbar-brand">
+        <button
+          type="button"
+          onClick={() =>
+            setActiveSection(currentUser?.role === "proveedor" ? "vendors-hub" : "dashboard")
+          }
+          className="topbar-brand-always"
+          aria-label="Ir al inicio"
+        >
           <img
             src="/brand/lineup-logo-dark.png"
             alt="Line Up Entertainment"
             style={{ height: 20, width: "auto", objectFit: "contain" }}
           />
+        </button>
+
+        <span className="topbar-section-sep hide-mobile" aria-hidden="true" />
+        <span className="topbar-section-label hide-mobile">
+          {SECTION_LABELS[activeSection] || "Workspace"}
         </span>
-
-        <nav className="top-nav-links" aria-label="Secciones principales">
-          {currentUser?.role !== "proveedor" ? (
-            <>
-              <button
-                type="button"
-                className={`pnav-btn ${activeSection === "dashboard" ? "active" : ""}`}
-                onClick={() => setActiveSection("dashboard")}
-              >
-                <LayoutGrid size={15} /> Dashboard
-              </button>
-              <button
-                type="button"
-                className={`pnav-btn ${activeSection === "event-workspace" ? "active" : ""}`}
-                onClick={() => setActiveSection("event-workspace")}
-              >
-                <FolderKanban size={15} /> Eventos
-              </button>
-            </>
-          ) : null}
-
-          {permissions.canViewCosts ? (
-            <button
-              type="button"
-              className={`pnav-btn ${activeSection === "finance-hub" ? "active" : ""}`}
-              onClick={() => setActiveSection("finance-hub")}
-            >
-              <Wallet size={15} /> Finanzas
-            </button>
-          ) : null}
-
-          <button
-            type="button"
-            className={`pnav-btn ${activeSection === "vendors-hub" ? "active" : ""}`}
-            onClick={() => setActiveSection("vendors-hub")}
-          >
-            <Truck size={15} /> Proveedores
-          </button>
-        </nav>
       </div>
 
       {/* Derecha: Buscar, Switch Light/Dark, Notificaciones, Apariencia, Export CSV, + Nuevo Evento, Usuario */}
