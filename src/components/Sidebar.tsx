@@ -196,7 +196,7 @@ export function Sidebar({
                   id="nav-finance-hub"
                   className={`rail__btn ${activeSection === "finance-hub" ? "active" : ""}`}
                   onClick={() => goSection("finance-hub")}
-                  title="Finanzas COP & Alegra"
+                  title="Finanzas y ERP"
                 >
                   <Wallet size={19} />
                 </button>
@@ -340,7 +340,7 @@ export function Sidebar({
                       onClick={() => goSection("finance-hub")}
                     >
                       <Wallet size={16} />
-                      <span>Finanzas & Alegra</span>
+                      <span>Finanzas y ERP</span>
                     </button>
                   ) : null}
                   <button

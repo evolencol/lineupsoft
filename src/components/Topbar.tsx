@@ -20,7 +20,7 @@ const SECTION_LABELS: Record<string, string> = {
   "my-work": "Mi Trabajo",
   "event-workspace": "Eventos",
   "global-calendar": "Calendario",
-  "finance-hub": "Finanzas",
+  "finance-hub": "Finanzas y ERP",
   "vendors-hub": "Proveedores",
   "templates-intake": "Plantillas & Intake",
   automations: "Automatizaciones",
