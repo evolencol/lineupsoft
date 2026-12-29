@@ -62,7 +62,9 @@ export function Sidebar({
 
   const goSection = (sec: typeof activeSection) => {
     setActiveSection(sec);
-    onCloseMobile();
+    if (typeof window !== "undefined" && window.innerWidth <= 760) {
+      onCloseMobile();
+    }
   };
 
   return (
@@ -251,31 +253,36 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* BARRA LATERAL DESLIZABLE POR SECCIONES (ANCLADA A LA IZQUIERDA · LIQUID GLASS) */}
-      {mobileOpen ? (
-        <div className="sidebar-backdrop" onClick={onCloseMobile}>
-          <aside
-            className="sidebar-panel"
-            aria-label="Menú de navegación por secciones"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sidebar-header">
-              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                <img
-                  src="/brand/lineup-logo-dark.png"
-                  alt="Line Up Entertainment"
-                  style={{ height: 22, width: "auto", maxWidth: 158, objectFit: "contain" }}
-                />
-                <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
-                  {currentUser ? ROLE_MATRIX[currentUser.role].label : "Workspace"}
-                </div>
+      {/* BARRA LATERAL INTEGRADA JUNTO AL RIEL NEGRO (PUSH EN ESCRITORIO · DRAWER EN MÓVIL) */}
+      <div
+        className={`sidebar-backdrop ${mobileOpen ? "is-open" : ""}`}
+        aria-hidden={!mobileOpen}
+        onClick={onCloseMobile}
+      >
+        <aside
+          className="sidebar-panel"
+          aria-label="Menú de navegación por secciones"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="sidebar-header">
+            <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+              <img
+                src="/brand/lineup-logo-dark.png"
+                alt="Line Up Entertainment"
+                className="sidebar-mobile-logo"
+                style={{ height: 20, width: "auto", maxWidth: 146, objectFit: "contain" }}
+              />
+              <span className="sidebar-desktop-title">Navegación</span>
+              <div style={{ fontSize: 11.5, color: "var(--muted)", fontWeight: 600 }}>
+                {currentUser ? ROLE_MATRIX[currentUser.role].label : "Workspace"}
               </div>
-              <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={onCloseMobile}>
-                <X size={15} />
-              </button>
             </div>
+            <button type="button" className="icon-btn" style={{ width: 32, height: 32, flexShrink: 0 }} onClick={onCloseMobile} title="Cerrar menú">
+              <X size={15} />
+            </button>
+          </div>
 
-            <div className="sidebar-body">
+          <div className="sidebar-body">
               {/* Sección: Principal */}
               {currentUser?.role !== "proveedor" ? (
                 <section className="snav-section">
@@ -439,7 +446,9 @@ export function Sidebar({
                               ? "vendors-hub"
                               : "event-workspace"
                           );
-                          onCloseMobile();
+                          if (typeof window !== "undefined" && window.innerWidth <= 760) {
+                            onCloseMobile();
+                          }
                         }}
                         className={`snav-event ${isActive ? "active" : ""}`}
                       >
@@ -456,7 +465,6 @@ export function Sidebar({
             </div>
           </aside>
         </div>
-      ) : null}
     </>
   );
 }

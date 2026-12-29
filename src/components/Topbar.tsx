@@ -6,6 +6,7 @@ import {
   Download,
   LogOut,
   Menu,
+  PanelLeftClose,
   Plus,
   Search,
   Shield,
@@ -26,9 +27,11 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 export function Topbar({
+  sidebarOpen,
   onToggleMobileSidebar,
   onOpenCommandPalette,
 }: {
+  sidebarOpen: boolean;
   onToggleMobileSidebar: () => void;
   onOpenCommandPalette: () => void;
 }) {
@@ -105,12 +108,12 @@ export function Topbar({
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <button
           type="button"
-          className="icon-btn"
+          className={`icon-btn ${sidebarOpen ? "is-active" : ""}`}
           onClick={onToggleMobileSidebar}
-          aria-label="Abrir barra lateral"
-          title="Abrir navegación por secciones"
+          aria-label={sidebarOpen ? "Cerrar barra lateral" : "Abrir barra lateral"}
+          title={sidebarOpen ? "Contraer menú lateral" : "Expandir menú por secciones"}
         >
-          <Menu size={17} />
+          {sidebarOpen ? <PanelLeftClose size={17} /> : <Menu size={17} />}
         </button>
 
         <button

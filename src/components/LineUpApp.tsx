@@ -117,6 +117,7 @@ function WorkspaceShell() {
 
           <div className="main-column">
             <Topbar
+              sidebarOpen={mobileSidebarOpen}
               onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
               onOpenCommandPalette={() => setCommandOpen(true)}
             />
