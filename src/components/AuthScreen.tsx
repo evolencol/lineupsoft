@@ -14,6 +14,7 @@ import {
 import { useLineUp } from "@/context/LineUpContext";
 import { AppRole, ROLE_MATRIX, SpaceSlug } from "@/types/lineup";
 import { createClient } from "@/lib/supabase/client";
+import { BrandWatermark } from "./EchoraFX";
 
 export function AuthScreen() {
   const {
@@ -104,6 +105,7 @@ export function AuthScreen() {
   return (
     <div className="auth-viewport">
       <div className="auth-frame">
+        <BrandWatermark />
         {/* Panel Izquierdo Editorial Echora */}
         <section className="auth-showcase">
           <div>

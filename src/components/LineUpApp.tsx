@@ -31,6 +31,7 @@ import {
   ToastContainer,
 } from "./Modals";
 import {
+  BrandWatermark,
   CommandPalette,
   EchoraGroundBackdrop,
   LiveTimerPill,
@@ -107,6 +108,7 @@ function WorkspaceShell() {
 
       <div className="app-viewport">
         <div className="echora-frame">
+          <BrandWatermark />
           <Sidebar
             mobileOpen={mobileSidebarOpen}
             onCloseMobile={() => setMobileSidebarOpen(false)}

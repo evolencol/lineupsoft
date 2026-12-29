@@ -49,6 +49,24 @@ export function EchoraGroundBackdrop() {
 }
 
 // ============================================================================
+// 1B. MARCA DE AGUA DEL LOGO LINE UP EN EL FONDO DE LA INTERFAZ
+// ============================================================================
+export function BrandWatermark() {
+  return (
+    <div className="brand-watermark" aria-hidden="true">
+      <div className="brand-watermark__sticky">
+        <img
+          src="/brand/lineup-logo-dark.png"
+          alt=""
+          className="brand-watermark__img"
+          draggable={false}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
 // 2. PÍLDORA ACTIVA DE CRONÓMETRO EN VIVO
 // ============================================================================
 export function LiveTimerPill() {
