@@ -26,6 +26,7 @@ import {
 import { TaskDetailDrawer } from "./TaskDetailDrawer";
 import {
   AICopilotDrawer,
+  AICopilotFab,
   IntakeModal,
   NewEventModal,
   ToastContainer,
@@ -220,6 +221,7 @@ function WorkspaceShell() {
       <TaskDetailDrawer />
       <NewEventModal />
       <IntakeModal />
+      <AICopilotFab />
       <AICopilotDrawer />
       <CommandPalette
         open={commandOpen}

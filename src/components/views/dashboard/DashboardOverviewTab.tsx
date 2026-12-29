@@ -2,14 +2,12 @@
 
 import React, { useState } from "react";
 import {
-  Bot,
   Check,
   CheckCircle2,
   LayoutGrid,
   List,
   Play,
   Plus,
-  Sparkles,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
 import {
@@ -33,7 +31,6 @@ export function DashboardOverviewTab() {
     setActiveEventTab,
     setSelectedTaskId,
     setIsNewEventModalOpen,
-    setIsCopilotOpen,
     updateEventStatus,
     updateTask,
     startTimer,
@@ -345,22 +342,6 @@ export function DashboardOverviewTab() {
             );
           })}
         </div>
-      </section>
-
-      {/* Tarjeta destacada oscura Line Up IA */}
-      <section className="pro-card area-pro">
-        <div className="pro-card__icon">
-          <Sparkles size={24} />
-        </div>
-        <h3>Line Up IA</h3>
-        <p>Resúmenes ejecutivos, alertas de pago o creación de eventos desde un brief.</p>
-        <button
-          type="button"
-          className="pro-card__cta"
-          onClick={() => setIsCopilotOpen(true)}
-        >
-          <Bot size={15} /> Abrir Copiloto
-        </button>
       </section>
 
       {/* Anillos duales de KPIs */}

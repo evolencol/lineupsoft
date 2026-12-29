@@ -980,8 +980,8 @@ h4 {
   gap: 18px;
   grid-template-areas:
     "hello hello hello hello add add b1 b1 b2 b2 b3 b3"
-    "tt tt tt tt tt tt tt pro pro pro pro pro"
-    "rings rings rings rings rings rings rings rings inv inv inv inv";
+    "tt tt tt tt tt tt tt tt inv inv inv inv"
+    "rings rings rings rings rings rings rings rings rings rings rings rings";
 }
 
 .echora-two-col {
@@ -1140,70 +1140,54 @@ h4 {
   box-shadow: inset 0 0 0 1px var(--line), 0 12px 26px -18px rgba(16, 42, 46, 0.34);
 }
 
-/* Dark Highlight Card (.pro-card — Line Up IA) */
-.pro-card {
+/* Botón flotante de chat Line Up IA (.ia-fab) — Negro -> Rojo al hover/clic */
+.ia-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 60;
+  height: 52px;
+  padding: 0 20px 0 12px;
+  border-radius: 999px;
   background: #111113;
   color: #ffffff;
-  border-radius: var(--radius);
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 12px;
-  box-shadow: var(--shadow-lg);
-}
-
-.pro-card h3 {
-  color: #ffffff;
-  font-size: var(--fs-2xl);
+  gap: 10px;
+  font-size: 13.5px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: background-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.pro-card p {
-  font-size: var(--fs-sm);
-  opacity: 0.82;
-  max-width: 240px;
-  line-height: 1.5;
-}
-
-.pro-card__icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
+.ia-fab__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
   background: rgba(220, 38, 38, 0.22);
   color: #f87171;
-  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.28);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.pro-card__cta {
-  margin-top: 4px;
-  background: #27272a;
-  color: #ffffff;
-  border-radius: 14px;
-  padding: 9px 18px;
-  font-weight: 700;
-  font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: background-color 0.18s var(--ease), transform 0.18s var(--ease);
-}
-
-.pro-card__cta:hover {
+.ia-fab:hover {
   background: var(--brand-red);
   color: #ffffff;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -10px rgba(220, 38, 38, 0.62);
 }
 
-.pro-card__cta:active {
-  background: var(--brand-red-dark);
+.ia-fab:hover .ia-fab__icon {
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  transform: scale(0.97);
+}
+
+.ia-fab:active {
+  background: var(--brand-red-dark);
+  transform: scale(0.96);
 }
 
 /* Task Row Hover Lift (.tt-item) */
@@ -2149,8 +2133,8 @@ h4 {
     grid-template-areas:
       "hello hello hello hello add add"
       "b1 b1 b2 b2 b3 b3"
-      "tt tt tt tt pro pro"
-      "rings rings rings inv inv inv";
+      "tt tt tt tt inv inv"
+      "rings rings rings rings rings rings";
   }
   .form-grid-quick-task {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2178,7 +2162,6 @@ h4 {
       "b2 b3"
       "tt tt"
       "rings rings"
-      "pro pro"
       "inv inv";
   }
   .wiki-layout,
@@ -2247,8 +2230,19 @@ h4 {
     border-radius: 11px;
   }
   .page-content {
-    padding: 10px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px calc(138px + env(safe-area-inset-bottom, 0px));
     overflow-x: clip;
+  }
+  .ia-fab {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .ia-fab__label {
+    display: none;
   }
   .mobile-menu-toggle {
     display: inline-flex;
@@ -2267,7 +2261,6 @@ h4 {
       "b3"
       "tt"
       "rings"
-      "pro"
       "inv";
   }
   .module-header {

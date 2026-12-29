@@ -540,6 +540,30 @@ export function IntakeModal() {
 }
 
 // ============================================================================
+// 2B. BOTÓN FLOTANTE DE CHAT LINE UP IA (.ia-fab)
+// ============================================================================
+export function AICopilotFab() {
+  const { isCopilotOpen, setIsCopilotOpen } = useLineUp();
+
+  if (isCopilotOpen) return null;
+
+  return (
+    <button
+      type="button"
+      className="ia-fab no-print"
+      onClick={() => setIsCopilotOpen(true)}
+      aria-label="Abrir chat Line Up IA"
+      title="Abrir chat Line Up IA"
+    >
+      <span className="ia-fab__icon">
+        <Sparkles size={17} />
+      </span>
+      <span className="ia-fab__label">Line Up IA</span>
+    </button>
+  );
+}
+
+// ============================================================================
 // 3. COPILOTO CONVERSACIONAL IA, RESÚMENES EJECUTIVOS Y RIESGOS (Sección 6.2)
 // ============================================================================
 export function AICopilotDrawer() {
