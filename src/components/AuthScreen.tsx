@@ -8,9 +8,7 @@ import {
   KeyRound,
   Lock,
   Mail,
-  Moon,
   ShieldCheck,
-  Sun,
   UserPlus,
 } from "lucide-react";
 import { useLineUp } from "@/context/LineUpContext";
@@ -22,10 +20,6 @@ export function AuthScreen() {
     spaces,
     loginWithCredentials,
     registerAccount,
-    theme,
-    setThemeMode,
-    palette,
-    setPalette,
   } = useLineUp();
 
   const [mode, setMode] = useState<"login" | "register" | "recover">("login");
@@ -128,13 +122,6 @@ export function AuthScreen() {
                   <img
                     src="/brand/lineup-logo-dark.png"
                     alt="Line Up Entertainment"
-                    className="logo-light-only"
-                    style={{ height: 34, width: "auto", maxWidth: 210, objectFit: "contain" }}
-                  />
-                  <img
-                    src="/brand/lineup-logo-white.png"
-                    alt="Line Up Entertainment"
-                    className="logo-dark-only"
                     style={{ height: 34, width: "auto", maxWidth: 210, objectFit: "contain" }}
                   />
                   <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 4, fontWeight: 600 }}>
@@ -142,27 +129,6 @@ export function AuthScreen() {
                     Estudio Operativo de Eventos & Pagos
                   </div>
                 </div>
-              </div>
-
-              <div className="thm-switch">
-                <button
-                  type="button"
-                  className={`thm-opt ${theme === "light" ? "active" : ""}`}
-                  onClick={(e) =>
-                    setThemeMode("light", { x: e.clientX, y: e.clientY })
-                  }
-                >
-                  <Sun size={12} /> Claro
-                </button>
-                <button
-                  type="button"
-                  className={`thm-opt ${theme === "dark" ? "active" : ""}`}
-                  onClick={(e) =>
-                    setThemeMode("dark", { x: e.clientX, y: e.clientY })
-                  }
-                >
-                  <Moon size={12} /> Oscuro
-                </button>
               </div>
             </div>
 
@@ -234,36 +200,6 @@ export function AuthScreen() {
               <ShieldCheck size={15} style={{ color: "var(--good)" }} />
               Ley 1581 Habeas Data · COP · GMT-5
             </span>
-            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-              {(["slate", "tide", "harbour", "fern", "ember"] as const).map((p) => {
-                const col =
-                  p === "slate"
-                    ? "#111113"
-                    : p === "tide"
-                    ? "#27272a"
-                    : p === "harbour"
-                    ? "#52525b"
-                    : p === "fern"
-                    ? "#71717a"
-                    : "#dc2626";
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setPalette(p)}
-                    title={`Paleta ${p}`}
-                    style={{
-                      width: 16,
-                      height: 16,
-                      borderRadius: 99,
-                      background: col,
-                      outline: palette === p ? "2px solid var(--ink)" : "none",
-                      outlineOffset: 2,
-                    }}
-                  />
-                );
-              })}
-            </div>
           </div>
         </section>
 

@@ -274,13 +274,6 @@ export function Sidebar({
                 <img
                   src="/brand/lineup-logo-dark.png"
                   alt="Line Up Entertainment"
-                  className="logo-light-only"
-                  style={{ height: 24, width: "auto", maxWidth: 165, objectFit: "contain" }}
-                />
-                <img
-                  src="/brand/lineup-logo-white.png"
-                  alt="Line Up Entertainment"
-                  className="logo-dark-only"
                   style={{ height: 24, width: "auto", maxWidth: 165, objectFit: "contain" }}
                 />
                 <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>

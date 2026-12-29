@@ -68,7 +68,6 @@ import { createClient, getSupabaseConfig } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "lineup_os_workspace_v1";
 const SESSION_KEY = "lineup_os_session_user_v1";
-const THEME_KEY = "lineup_os_theme_v1";
 
 export interface ToastMessage {
   id: string;
@@ -101,21 +100,10 @@ interface PersistedWorkspaceState {
 }
 
 interface LineUpContextValue {
-  // Auth & Tema
+  // Auth
   isHydrated: boolean;
   isOnline: boolean;
   supabaseReady: boolean;
-  theme: "light" | "dark";
-  toggleTheme: (origin?: { x: number; y: number }) => void;
-  setThemeMode: (mode: "light" | "dark", origin?: { x: number; y: number }) => void;
-  palette: "slate" | "tide" | "harbour" | "fern" | "ember";
-  setPalette: (p: "slate" | "tide" | "harbour" | "fern" | "ember") => void;
-  ground: "seafoam" | "stone" | "sand" | "sage" | "sky" | "clay";
-  setGround: (g: "seafoam" | "stone" | "sand" | "sage" | "sky" | "clay") => void;
-  surface: "solid" | "glass";
-  setSurface: (s: "solid" | "glass") => void;
-  motion: "full" | "calm";
-  setMotion: (m: "full" | "calm") => void;
   currentUser: UserProfile | null;
   permissions: RolePermissions;
   loginWithCredentials: (
@@ -383,15 +371,6 @@ function buildInitialState(): PersistedWorkspaceState {
 export function LineUpProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [palette, setPaletteState] = useState<
-    "slate" | "tide" | "harbour" | "fern" | "ember"
-  >("slate");
-  const [ground, setGroundState] = useState<
-    "seafoam" | "stone" | "sand" | "sage" | "sky" | "clay"
-  >("seafoam");
-  const [surface, setSurfaceState] = useState<"solid" | "glass">("solid");
-  const [motion, setMotionState] = useState<"full" | "calm">("full");
   const [state, setState] = useState<PersistedWorkspaceState>(buildInitialState);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
@@ -439,62 +418,6 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
   // Hidratación inicial desde localStorage + detección online/offline
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem("lineup_echora_theme_v1") as
-        | "light"
-        | "dark"
-        | null;
-      const initialTheme =
-        savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light";
-      setTheme(initialTheme);
-      document.documentElement.setAttribute("data-theme", initialTheme);
-
-      const savedPalette = localStorage.getItem("lineup_brand_palette_v1") as
-        | "slate"
-        | "tide"
-        | "harbour"
-        | "fern"
-        | "ember"
-        | null;
-      const initialPalette =
-        savedPalette &&
-        ["slate", "tide", "harbour", "fern", "ember"].includes(savedPalette)
-          ? savedPalette
-          : "slate";
-      setPaletteState(initialPalette);
-      document.documentElement.setAttribute("data-palette", initialPalette);
-
-      const savedGround = localStorage.getItem("lineup_brand_ground_v1") as
-        | "seafoam"
-        | "stone"
-        | "sand"
-        | "sage"
-        | "sky"
-        | "clay"
-        | null;
-      const initialGround =
-        savedGround &&
-        ["seafoam", "stone", "sand", "sage", "sky", "clay"].includes(savedGround)
-          ? savedGround
-          : "seafoam";
-      setGroundState(initialGround);
-      document.documentElement.setAttribute("data-ground", initialGround);
-
-      const savedSurface = localStorage.getItem("lineup_echora_surface_v1") as
-        | "solid"
-        | "glass"
-        | null;
-      const initialSurface = savedSurface === "glass" ? "glass" : "solid";
-      setSurfaceState(initialSurface);
-      document.documentElement.setAttribute("data-surface", initialSurface);
-
-      const savedMotion = localStorage.getItem("lineup_echora_motion_v1") as
-        | "full"
-        | "calm"
-        | null;
-      const initialMotion = savedMotion === "calm" ? "calm" : "full";
-      setMotionState(initialMotion);
-      document.documentElement.setAttribute("data-motion", initialMotion);
-
       const rawWorkspace = localStorage.getItem(STORAGE_KEY);
       let loadedUsers = SEED_USERS;
       if (rawWorkspace) {
@@ -554,111 +477,6 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [activeTimer]);
-
-  const applyThemeTransition = useCallback(
-    (next: "light" | "dark", origin?: { x: number; y: number }) => {
-      const commit = () => {
-        setTheme(next);
-        document.documentElement.setAttribute("data-theme", next);
-        try {
-          localStorage.setItem("lineup_echora_theme_v1", next);
-          localStorage.setItem(THEME_KEY, next);
-        } catch {}
-      };
-
-      const doc = document as Document & {
-        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-      };
-
-      if (
-        motion === "full" &&
-        typeof doc.startViewTransition === "function" &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        const x = origin?.x ?? window.innerWidth - 180;
-        const y = origin?.y ?? 42;
-        const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
-        );
-        const transition = doc.startViewTransition(commit);
-        transition.ready
-          .then(() => {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${endRadius}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 680,
-                easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-                pseudoElement: "::view-transition-new(root)",
-              }
-            );
-          })
-          .catch(() => {});
-      } else {
-        commit();
-      }
-    },
-    [motion]
-  );
-
-  const setThemeMode = useCallback(
-    (mode: "light" | "dark", origin?: { x: number; y: number }) => {
-      if (mode === theme) return;
-      applyThemeTransition(mode, origin);
-    },
-    [theme, applyThemeTransition]
-  );
-
-  const toggleTheme = useCallback(
-    (origin?: { x: number; y: number }) => {
-      const next = theme === "light" ? "dark" : "light";
-      applyThemeTransition(next, origin);
-    },
-    [theme, applyThemeTransition]
-  );
-
-  const setPalette = useCallback(
-    (p: "slate" | "tide" | "harbour" | "fern" | "ember") => {
-      setPaletteState(p);
-      document.documentElement.setAttribute("data-palette", p);
-      try {
-        localStorage.setItem("lineup_brand_palette_v1", p);
-      } catch {}
-    },
-    []
-  );
-
-  const setGround = useCallback(
-    (g: "seafoam" | "stone" | "sand" | "sage" | "sky" | "clay") => {
-      setGroundState(g);
-      document.documentElement.setAttribute("data-ground", g);
-      try {
-        localStorage.setItem("lineup_brand_ground_v1", g);
-      } catch {}
-    },
-    []
-  );
-
-  const setSurface = useCallback((s: "solid" | "glass") => {
-    setSurfaceState(s);
-    document.documentElement.setAttribute("data-surface", s);
-    try {
-      localStorage.setItem("lineup_echora_surface_v1", s);
-    } catch {}
-  }, []);
-
-  const setMotion = useCallback((m: "full" | "calm") => {
-    setMotionState(m);
-    document.documentElement.setAttribute("data-motion", m);
-    try {
-      localStorage.setItem("lineup_echora_motion_v1", m);
-    } catch {}
-  }, []);
 
   // Permisos activos según Matriz de Roles 2.2
   const permissions: RolePermissions = useMemo(() => {
@@ -2799,17 +2617,6 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
     isHydrated,
     isOnline,
     supabaseReady,
-    theme,
-    toggleTheme,
-    setThemeMode,
-    palette,
-    setPalette,
-    ground,
-    setGround,
-    surface,
-    setSurface,
-    motion,
-    setMotion,
     currentUser,
     permissions,
     loginWithCredentials,

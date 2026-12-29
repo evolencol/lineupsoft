@@ -31,12 +31,6 @@ export default function RootLayout({
     <html
       lang="es"
       className={`${urbanist.variable} ${jetbrainsMono.variable}`}
-      data-theme="light"
-      data-palette="slate"
-      data-ground="seafoam"
-      data-surface="solid"
-      data-motion="full"
-      suppressHydrationWarning
     >
       <body className={urbanist.className}>
         {children}

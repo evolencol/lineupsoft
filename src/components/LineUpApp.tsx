@@ -31,7 +31,6 @@ import {
   ToastContainer,
 } from "./Modals";
 import {
-  AppearanceModal,
   CommandPalette,
   EchoraGroundBackdrop,
   LiveTimerPill,
@@ -50,7 +49,6 @@ function WorkspaceShell() {
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   // Atajo global ⌘K / Ctrl+K
   useEffect(() => {
@@ -60,7 +58,6 @@ function WorkspaceShell() {
         setCommandOpen((v) => !v);
       } else if (e.key === "Escape") {
         setCommandOpen(false);
-        setAppearanceOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -119,7 +116,6 @@ function WorkspaceShell() {
             <Topbar
               onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
               onOpenCommandPalette={() => setCommandOpen(true)}
-              onOpenAppearance={() => setAppearanceOpen(true)}
             />
 
             <main className="page-content">
@@ -223,10 +219,6 @@ function WorkspaceShell() {
       <NewEventModal />
       <IntakeModal />
       <AICopilotDrawer />
-      <AppearanceModal
-        open={appearanceOpen}
-        onClose={() => setAppearanceOpen(false)}
-      />
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}

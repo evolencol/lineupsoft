@@ -8,12 +8,9 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
-  Moon,
   Plus,
   Search,
-  Settings2,
   Shield,
-  Sun,
   Truck,
   Wallet,
 } from "lucide-react";
@@ -24,18 +21,14 @@ import { computeEventProgress, downloadCsvFile } from "@/lib/formatters";
 export function Topbar({
   onToggleMobileSidebar,
   onOpenCommandPalette,
-  onOpenAppearance,
 }: {
   onToggleMobileSidebar: () => void;
   onOpenCommandPalette: () => void;
-  onOpenAppearance: () => void;
 }) {
   const {
     currentUser,
     users,
     permissions,
-    theme,
-    setThemeMode,
     visibleEvents,
     visibleTasks,
     expenses,
@@ -117,13 +110,6 @@ export function Topbar({
           <img
             src="/brand/lineup-logo-dark.png"
             alt="Line Up Entertainment"
-            className="logo-light-only"
-            style={{ height: 20, width: "auto", objectFit: "contain" }}
-          />
-          <img
-            src="/brand/lineup-logo-white.png"
-            alt="Line Up Entertainment"
-            className="logo-dark-only"
             style={{ height: 20, width: "auto", objectFit: "contain" }}
           />
         </span>
@@ -179,28 +165,6 @@ export function Topbar({
         >
           <Search size={16} />
         </button>
-
-        {/* Interruptor Light / Dark con View Transitions circular */}
-        <div className="thm-switch hide-mobile" role="group" aria-label="Tema">
-          <button
-            type="button"
-            className={`thm-opt ${theme === "light" ? "active" : ""}`}
-            onClick={(e) =>
-              setThemeMode("light", { x: e.clientX, y: e.clientY })
-            }
-          >
-            <Sun size={13} /> Claro
-          </button>
-          <button
-            type="button"
-            className={`thm-opt ${theme === "dark" ? "active" : ""}`}
-            onClick={(e) =>
-              setThemeMode("dark", { x: e.clientX, y: e.clientY })
-            }
-          >
-            <Moon size={13} /> Oscuro
-          </button>
-        </div>
 
         {/* Notificaciones */}
         <div style={{ position: "relative" }}>
@@ -296,17 +260,7 @@ export function Topbar({
           ) : null}
         </div>
 
-        {/* Botón Apariencia Echora */}
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={onOpenAppearance}
-          title="Personalizar apariencia (Paletas, Fondos, Cristal)"
-        >
-          <Settings2 size={16} />
-        </button>
-
-        {/* Exportar CSV estilo Echora */}
+        {/* Exportar CSV */}
         {permissions.canExport ? (
           <button
             type="button"
@@ -318,8 +272,8 @@ export function Topbar({
             <span
               className="mono"
               style={{
-                background: "var(--accent)",
-                color: "var(--accent-ink)",
+                background: "rgba(255,255,255,0.2)",
+                color: "#ffffff",
                 fontSize: 10,
                 fontWeight: 700,
                 padding: "2px 6px",
