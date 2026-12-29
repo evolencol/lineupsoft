@@ -113,6 +113,21 @@ export function Topbar({
           <Menu size={17} />
         </button>
 
+        <span className="topbar-brand">
+          <img
+            src="/brand/lineup-logo-dark.png"
+            alt="Line Up Entertainment"
+            className="logo-light-only"
+            style={{ height: 20, width: "auto", objectFit: "contain" }}
+          />
+          <img
+            src="/brand/lineup-logo-white.png"
+            alt="Line Up Entertainment"
+            className="logo-dark-only"
+            style={{ height: 20, width: "auto", objectFit: "contain" }}
+          />
+        </span>
+
         <nav className="top-nav-links" aria-label="Secciones principales">
           {currentUser?.role !== "proveedor" ? (
             <>

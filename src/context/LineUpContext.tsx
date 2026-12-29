@@ -448,7 +448,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       setTheme(initialTheme);
       document.documentElement.setAttribute("data-theme", initialTheme);
 
-      const savedPalette = localStorage.getItem("lineup_echora_palette_v1") as
+      const savedPalette = localStorage.getItem("lineup_brand_palette_v1") as
         | "slate"
         | "tide"
         | "harbour"
@@ -463,7 +463,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       setPaletteState(initialPalette);
       document.documentElement.setAttribute("data-palette", initialPalette);
 
-      const savedGround = localStorage.getItem("lineup_echora_ground_v1") as
+      const savedGround = localStorage.getItem("lineup_brand_ground_v1") as
         | "seafoam"
         | "stone"
         | "sand"
@@ -627,7 +627,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       setPaletteState(p);
       document.documentElement.setAttribute("data-palette", p);
       try {
-        localStorage.setItem("lineup_echora_palette_v1", p);
+        localStorage.setItem("lineup_brand_palette_v1", p);
       } catch {}
     },
     []
@@ -638,7 +638,7 @@ export function LineUpProvider({ children }: { children: React.ReactNode }) {
       setGroundState(g);
       document.documentElement.setAttribute("data-ground", g);
       try {
-        localStorage.setItem("lineup_echora_ground_v1", g);
+        localStorage.setItem("lineup_brand_ground_v1", g);
       } catch {}
     },
     []

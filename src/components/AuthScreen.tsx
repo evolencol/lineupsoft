@@ -124,27 +124,21 @@ export function AuthScreen() {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 14,
-                    background: "var(--accent)",
-                    color: "var(--accent-ink)",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  LU
-                </div>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: "-0.015em" }}>
-                    Line Up Entretenimiento S.A.S.
-                  </div>
-                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                  <img
+                    src="/brand/lineup-logo-dark.png"
+                    alt="Line Up Entertainment"
+                    className="logo-light-only"
+                    style={{ height: 34, width: "auto", maxWidth: 210, objectFit: "contain" }}
+                  />
+                  <img
+                    src="/brand/lineup-logo-white.png"
+                    alt="Line Up Entertainment"
+                    className="logo-dark-only"
+                    style={{ height: 34, width: "auto", maxWidth: 210, objectFit: "contain" }}
+                  />
+                  <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 4, fontWeight: 600 }}>
+                    <span className="live-dot" style={{ width: 6, height: 6, marginRight: 6, verticalAlign: "middle" }} />
                     Estudio Operativo de Eventos & Pagos
                   </div>
                 </div>
@@ -244,14 +238,14 @@ export function AuthScreen() {
               {(["slate", "tide", "harbour", "fern", "ember"] as const).map((p) => {
                 const col =
                   p === "slate"
-                    ? "#1f3a4a"
+                    ? "#111113"
                     : p === "tide"
-                    ? "#0c8276"
+                    ? "#27272a"
                     : p === "harbour"
-                    ? "#2a62b6"
+                    ? "#52525b"
                     : p === "fern"
-                    ? "#2c7a45"
-                    : "#b04a22";
+                    ? "#71717a"
+                    : "#dc2626";
                 return (
                   <button
                     key={p}

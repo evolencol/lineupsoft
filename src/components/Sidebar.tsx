@@ -98,26 +98,38 @@ export function Sidebar({
               />
             </svg>
 
-            {/* Logo compacto arriba */}
+            {/* Logo Line Up (UP ↗) sobre el riel negro */}
             <button
               type="button"
               onClick={() => goSection(currentUser?.role === "proveedor" ? "vendors-hub" : "dashboard")}
-              title="Line Up Entretenimiento · Inicio"
+              title="Line Up Entertainment · Inicio"
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 14,
-                background: "rgba(255,255,255,0.16)",
-                color: "#fff",
-                fontWeight: 800,
-                fontSize: 13.5,
-                letterSpacing: "-0.02em",
+                width: 48,
+                height: 40,
+                borderRadius: 12,
+                background: "rgba(255,255,255,0.08)",
+                boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12)",
                 display: "inline-flex",
+                flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
+                gap: 3,
+                padding: "4px 5px",
               }}
             >
-              LU
+              <img
+                src="/brand/lineup-mark-white.png"
+                alt="Line Up"
+                style={{ width: 38, height: "auto", display: "block", objectFit: "contain" }}
+              />
+              <span
+                style={{
+                  width: 14,
+                  height: 2,
+                  borderRadius: 99,
+                  background: "var(--brand-red)",
+                }}
+              />
             </button>
 
             {/* Íconos principales del riel */}
@@ -258,28 +270,21 @@ export function Sidebar({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="drawer-header">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 11,
-                    background: "var(--accent)",
-                    color: "var(--accent-ink)",
-                    fontWeight: 800,
-                    fontSize: 12.5,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  LU
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>Line Up Entretenimiento</div>
-                  <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
-                    {currentUser ? ROLE_MATRIX[currentUser.role].label : "Workspace"}
-                  </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <img
+                  src="/brand/lineup-logo-dark.png"
+                  alt="Line Up Entertainment"
+                  className="logo-light-only"
+                  style={{ height: 24, width: "auto", maxWidth: 165, objectFit: "contain" }}
+                />
+                <img
+                  src="/brand/lineup-logo-white.png"
+                  alt="Line Up Entertainment"
+                  className="logo-dark-only"
+                  style={{ height: 24, width: "auto", maxWidth: 165, objectFit: "contain" }}
+                />
+                <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 600 }}>
+                  {currentUser ? ROLE_MATRIX[currentUser.role].label : "Workspace"}
                 </div>
               </div>
               <button type="button" className="icon-btn" onClick={onCloseMobile}>

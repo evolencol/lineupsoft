@@ -53,20 +53,20 @@ export function EchoraGroundBackdrop() {
 // 2. MOTOR DE APARIENCIA ECHORA (5 Paletas, 6 Fondos, Solid/Glass, Full/Calm)
 // ============================================================================
 const PALETTES = [
-  { id: "slate", label: "Slate", swatch: "#1f3a4a" },
-  { id: "tide", label: "Tide", swatch: "#0c8276" },
-  { id: "harbour", label: "Harbour", swatch: "#2a62b6" },
-  { id: "fern", label: "Fern", swatch: "#2c7a45" },
-  { id: "ember", label: "Ember", swatch: "#b04a22" },
+  { id: "slate", label: "Line Up (Negro & Rojo)", swatch: "#111113" },
+  { id: "tide", label: "Carbón & Rojo", swatch: "#1f1f23" },
+  { id: "harbour", label: "Grafito", swatch: "#3f3f46" },
+  { id: "fern", label: "Ceniza", swatch: "#52525b" },
+  { id: "ember", label: "Rojo Editorial", swatch: "#dc2626" },
 ] as const;
 
 const GROUNDS = [
-  { id: "seafoam", label: "Seafoam", swatch: "#dfe8e7" },
-  { id: "stone", label: "Stone", swatch: "#d9d4ca" },
-  { id: "sand", label: "Sand", swatch: "#e2cea9" },
-  { id: "sage", label: "Sage", swatch: "#c5d8c2" },
-  { id: "sky", label: "Sky", swatch: "#c2d7ec" },
-  { id: "clay", label: "Clay", swatch: "#e2c3b3" },
+  { id: "seafoam", label: "Estudio", swatch: "#ebebed" },
+  { id: "stone", label: "Piedra", swatch: "#e5e5e7" },
+  { id: "sand", label: "Blanco", swatch: "#f3f3f4" },
+  { id: "sage", label: "Plata", swatch: "#e2e2e5" },
+  { id: "sky", label: "Humo", swatch: "#dcdce0" },
+  { id: "clay", label: "Rubor", swatch: "#efe9e9" },
 ] as const;
 
 export function AppearanceModal({
@@ -122,7 +122,7 @@ export function AppearanceModal({
                   setThemeMode("light", { x: e.clientX, y: e.clientY })
                 }
               >
-                Claro (Default Echora)
+                Claro
               </button>
               <button
                 type="button"

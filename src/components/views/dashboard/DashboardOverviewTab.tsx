@@ -349,36 +349,15 @@ export function DashboardOverviewTab() {
 
       {/* Tarjeta destacada oscura Line Up IA */}
       <section className="pro-card area-pro">
-        <div
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 18,
-            background: "rgba(255,255,255,0.14)",
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+        <div className="pro-card__icon">
           <Sparkles size={24} />
         </div>
         <h3>Line Up IA</h3>
         <p>Resúmenes ejecutivos, alertas de pago o creación de eventos desde un brief.</p>
         <button
           type="button"
+          className="pro-card__cta"
           onClick={() => setIsCopilotOpen(true)}
-          style={{
-            marginTop: 4,
-            background: "rgba(255,255,255,0.16)",
-            color: "var(--accent-ink)",
-            borderRadius: 14,
-            padding: "9px 18px",
-            fontWeight: 700,
-            fontSize: 13,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 7,
-          }}
         >
           <Bot size={15} /> Abrir Copiloto
         </button>

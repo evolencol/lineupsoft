@@ -233,7 +233,7 @@ export function CalendarView({
             .map((ev, idx): TimelineGroup => ({
               id: ev.id,
               label: `${ev.code} · ${ev.name}`,
-              color: ["#1f3a4a", "#2b5ea8", "#b47805", "#1f7440"][idx % 4],
+              color: ["#111113", "#3f3f46", "#dc2626", "#71717a"][idx % 4],
               tasks: tasks.filter((t) => t.eventId === ev.id),
             }))
             .filter((g) => g.tasks.length > 0)}
